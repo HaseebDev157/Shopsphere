@@ -1,0 +1,22 @@
+import 'dotenv/config';
+import express from 'express';
+import cors from 'cors';
+import { supabase } from './config/supabase.js';
+
+const app = express();
+
+app.use(cors({ origin: process.env.FRONTEND_URL }));
+app.use(express.json());
+
+app.get('/api/health', (req, res) => {
+  res.json({ status: 'ok', message: 'Shopsphere API running' });
+});
+
+app.get('/api/categories', async (req, res) => {
+  const { data, error } = await supabase.from('categories').select('*');
+  if (error) return res.status(500).json({ error: error.message });
+  res.json(data);
+});
+
+const PORT = process.env.PORT || 5000;
+app.listen(PORT, () => console.log(`API running on http://localhost:${PORT}`));
