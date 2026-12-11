@@ -30,6 +30,14 @@
   <script src="../../js/api.js"></script>
   <script src="../../js/auth.js"></script>
   <script>
+    setupNavbar({
+      login: '../login.html',
+      signup: '../signup.html',
+      cart: 'cart.html',
+      orders: '#',
+      dashboard: '../../index.html',
+      logout: '../login.html'
+    });
     const area = document.getElementById('cart-area');
     const msg = document.getElementById('msg');
 
@@ -106,10 +114,6 @@
         msg.textContent = 'Error: ' + err.message;
       }
       await loadCart();
-    });
-
-    document.getElementById('logout-link').addEventListener('click', (e) => {
-      e.preventDefault(); logout('../login.html');
     });
 
     init();

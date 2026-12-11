@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Incoming Orders - Shopsphere</title>
+  <link rel="stylesheet" href="../../css/style.css">
+</head>
+<body>
+  <header class="navbar">
+    <h1>Shopsphere - Seller</h1>
+    <nav>
+      <a href="dashboard.html">Dashboard</a>
+      <a href="products.html">My products</a>
+      <a href="orders.html">Orders</a>
+      <a href="#" id="logout-link">Logout</a>
+    </nav>
+  </header>
+
+  <main class="container">
+    <h2>Incoming orders</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Order</th>
+            <th>Customer</th>
+            <th>Product</th>
+            <th>Quantity</th>
+            <th>Price</th>
+            <th>Order status</th>
+            <th>Item status</th>
+            <th>Shipping address</th>
+            <th>Phone</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="rows">
+          <tr><td colspan="10">Loading...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </main>
+
+  <footer class="footer">&copy; 2026 Shopsphere</footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="../../js/config.js"></script>
+  <script src="../../js/supabaseClient.js"></script>
+  <script src="../../js/api.js"></script>
+  <script src="../../js/auth.js"></script>
+  <script>
+    setupNavbar({
+      login: '../login.html',
+      signup: '../signup.html',
+      cart: '../customer/cart.html',
+      orders: '#',
+      dashboard: 'dashboard.html',
+      logout: '../login.html'
+    });
+    function statusBadge(status) {
+      const value = String(status || '').toLowerCase();
+      let className = 'badge-warn';
+      if (value === 'delivered' || value === 'completed') className = 'badge-success';
+      if (value === 'cancelled') className = 'badge-danger';
+      return '<span class="badge ' + className + '">' + escapeHtml(value || 'unknown') + '</span>';
+    }
+
+    (async () => {
+      const profile = await requireRole(['seller'], '../login.html');
+      if (!profile) return;
+
+      try {
+        const orders = await apiFetch('/seller/orders');
+        if (!orders.length) {
+          document.getElementById('rows').innerHTML =
+            '<tr><td colspan="10">No incoming orders yet.</td></tr>';
+          return;
+        }
+
+        document.getElementById('rows').innerHTML = orders.map(order => {
+          const customer = order.customerName || order.customer_name || '';
+          const address = order.shippingAddress || order.shipping_address || '';
+          const phone = order.phone || '';
+          return (order.items || []).map(item => `
+            <tr>
+              <td>${escapeHtml(order.orderId || order.order_id)}</td>
+              <td>${escapeHtml(customer)}</td>
+              <td>${escapeHtml(item.productName || item.product_name || item.name)}</td>
+              <td>${escapeHtml(item.quantity)}</td>
+              <td>${formatPrice(item.price)}</td>
+              <td>${statusBadge(order.status)}</td>
+              <td>${statusBadge(item.status)}</td>
+              <td>${escapeHtml(address)}</td>
+              <td>${escapeHtml(phone)}</td>
+              <td class="row-actions">
+                <button data-item-id="${escapeHtml(item.id || item.itemId)}" data-status="shipped"
+                  ${item.status === 'shipped' || item.status === 'delivered' ? 'disabled' : ''}>Shipped</button>
+                <button data-item-id="${escapeHtml(item.id || item.itemId)}" data-status="delivered"
+                  ${item.status === 'delivered' ? 'disabled' : ''}>Delivered</button>
+              </td>
+            </tr>`).join('');
+        }).join('');
+      } catch (err) {
+        document.getElementById('rows').innerHTML =
+          '<tr><td colspan="10">Error: ' + escapeHtml(err.message) + '</td></tr>';
+      }
+    })();
+
+    document.getElementById('rows').addEventListener('click', async (e) => {
+      const itemId = e.target.dataset.itemId;
+      const status = e.target.dataset.status;
+      if (!itemId || !status) return;
+
+      try {
+        e.target.disabled = true;
+        await apiFetch('/seller/order-items/' + encodeURIComponent(itemId) + '/status', {
+          method: 'PUT',
+          body: JSON.stringify({ status })
+        });
+        window.location.reload();
+      } catch (err) {
+        alert(err.message);
+        e.target.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>

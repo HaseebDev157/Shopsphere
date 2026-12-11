@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Seller Approvals - Shopsphere</title>
+  <link rel="stylesheet" href="../../css/style.css">
+</head>
+<body>
+  <header class="navbar">
+    <h1>Shopsphere - Admin</h1>
+    <nav>
+      <a href="dashboard.html">Dashboard</a>
+      <a href="users.html">Users</a>
+      <a href="sellers.html">Sellers</a>
+      <a href="products.html">Products</a>
+      <a href="orders.html">Orders</a>
+      <a href="#" id="logout-link">Logout</a>
+    </nav>
+  </header>
+
+  <main class="container">
+    <h2>Seller approvals</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Name</th><th>Email</th><th>Status</th><th>Actions</th></tr></thead>
+        <tbody id="rows"><tr><td colspan="4">Loading...</td></tr></tbody>
+      </table>
+    </div>
+  </main>
+
+  <footer class="footer">&copy; 2026 Shopsphere</footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="../../js/config.js"></script>
+  <script src="../../js/supabaseClient.js"></script>
+  <script src="../../js/api.js"></script>
+  <script src="../../js/auth.js"></script>
+  <script>
+    setupNavbar({
+      login: '../login.html',
+      signup: '../signup.html',
+      cart: '../customer/cart.html',
+      orders: '#',
+      dashboard: 'dashboard.html',
+      logout: '../login.html'
+    });
+    async function loadSellers() {
+      try {
+        const users = await apiFetch('/admin/users');
+        const sellers = users.filter(user => user.role === 'seller');
+        if (!sellers.length) {
+          document.getElementById('rows').innerHTML =
+            '<tr><td colspan="4">No sellers found.</td></tr>';
+          return;
+        }
+        document.getElementById('rows').innerHTML = sellers.map(seller => `
+          <tr>
+            <td>${escapeHtml(seller.full_name || '-')}</td>
+            <td>${escapeHtml(seller.email || '-')}</td>
+            <td><span class="badge ${seller.is_approved ? 'badge-success' : 'badge-warn'}">${seller.is_approved ? 'Approved' : 'Pending'}</span></td>
+            <td class="row-actions">
+              <button data-seller-id="${escapeHtml(seller.id)}" data-approved="true"
+                ${seller.is_approved ? 'disabled' : ''}>Approve</button>
+              <button class="danger" data-seller-id="${escapeHtml(seller.id)}" data-approved="false"
+                ${!seller.is_approved ? 'disabled' : ''}>Reject</button>
+            </td>
+          </tr>`).join('');
+      } catch (err) {
+        document.getElementById('rows').innerHTML =
+          '<tr><td colspan="4">Error: ' + escapeHtml(err.message) + '</td></tr>';
+      }
+    }
+
+    (async () => {
+      const profile = await requireRole(['admin'], '../login.html');
+      if (!profile) return;
+      await loadSellers();
+    })();
+
+    document.getElementById('rows').addEventListener('click', async (e) => {
+      const id = e.target.dataset.sellerId;
+      if (!id) return;
+      try {
+        await apiFetch('/admin/sellers/' + encodeURIComponent(id) + '/approve', {
+          method: 'PUT',
+          body: JSON.stringify({ approved: e.target.dataset.approved === 'true' })
+        });
+        await loadSellers();
+      } catch (err) {
+        alert(err.message);
+      }
+    });
+  </script>
+</body>
+</html>

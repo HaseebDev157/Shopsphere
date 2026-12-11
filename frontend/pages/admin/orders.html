@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Manage Orders - Shopsphere</title>
+  <link rel="stylesheet" href="../../css/style.css">
+</head>
+<body>
+  <header class="navbar">
+    <h1>Shopsphere - Admin</h1>
+    <nav>
+      <a href="dashboard.html">Dashboard</a>
+      <a href="users.html">Users</a>
+      <a href="sellers.html">Sellers</a>
+      <a href="products.html">Products</a>
+      <a href="orders.html">Orders</a>
+      <a href="#" id="logout-link">Logout</a>
+    </nav>
+  </header>
+
+  <main class="container">
+    <h2>Orders</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Order</th><th>Customer</th><th>Items</th><th>Total</th><th>Status</th><th>Payment</th><th>Shipping address</th><th>Phone</th></tr></thead>
+        <tbody id="rows"><tr><td colspan="8">Loading...</td></tr></tbody>
+      </table>
+    </div>
+  </main>
+
+  <footer class="footer">&copy; 2026 Shopsphere</footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="../../js/config.js"></script>
+  <script src="../../js/supabaseClient.js"></script>
+  <script src="../../js/api.js"></script>
+  <script src="../../js/auth.js"></script>
+  <script>
+    setupNavbar({
+      login: '../login.html',
+      signup: '../signup.html',
+      cart: '../customer/cart.html',
+      orders: '#',
+      dashboard: 'dashboard.html',
+      logout: '../login.html'
+    });
+    function statusBadge(status) {
+      const value = String(status || 'unknown').toLowerCase();
+      let className = 'badge-warn';
+      if (value === 'delivered' || value === 'paid') className = 'badge-success';
+      if (value === 'cancelled') className = 'badge-danger';
+      return '<span class="badge ' + className + '">' + escapeHtml(value) + '</span>';
+    }
+
+    (async () => {
+      const profile = await requireRole(['admin'], '../login.html');
+      if (!profile) return;
+      try {
+        const orders = await apiFetch('/admin/orders');
+        if (!orders.length) {
+          document.getElementById('rows').innerHTML =
+            '<tr><td colspan="8">No orders found.</td></tr>';
+          return;
+        }
+        document.getElementById('rows').innerHTML = orders.map(order => {
+          const items = (order.items || []).map(item =>
+            escapeHtml(item.productName) + ' x ' + escapeHtml(item.quantity)
+          ).join('<br>');
+          return `
+            <tr>
+              <td>${escapeHtml(order.id)}</td>
+              <td>${escapeHtml(order.customerName || '-')}</td>
+              <td>${items || '-'}</td>
+              <td>${formatPrice(order.total)}</td>
+              <td>${statusBadge(order.status)}</td>
+              <td>${statusBadge(order.paymentStatus)}</td>
+              <td>${escapeHtml(order.shippingAddress || '-')}</td>
+              <td>${escapeHtml(order.phone || '-')}</td>
+            </tr>`;
+        }).join('');
+      } catch (err) {
+        document.getElementById('rows').innerHTML =
+          '<tr><td colspan="8">Error: ' + escapeHtml(err.message) + '</td></tr>';
+      }
+    })();
+  </script>
+</body>
+</html>

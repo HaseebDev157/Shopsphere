@@ -29,6 +29,14 @@
   <script src="../js/api.js"></script>
   <script src="../js/auth.js"></script>
   <script>
+    setupNavbar({
+      login: 'login.html',
+      signup: 'signup.html',
+      cart: 'customer/cart.html',
+      orders: '#',
+      dashboard: '../index.html',
+      logout: 'login.html'
+    });
     const id = new URLSearchParams(window.location.search).get('id');
     const box = document.getElementById('detail');
 

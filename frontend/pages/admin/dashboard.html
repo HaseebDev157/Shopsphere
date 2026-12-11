@@ -11,8 +11,10 @@
     <h1>Shopsphere - Admin</h1>
     <nav>
       <a href="dashboard.html">Dashboard</a>
-      <a href="#">Users</a>
-      <a href="#">Products</a>
+      <a href="users.html">Users</a>
+      <a href="sellers.html">Sellers</a>
+      <a href="products.html">Products</a>
+      <a href="orders.html">Orders</a>
       <a href="#" id="logout-link">Logout</a>
     </nav>
   </header>
@@ -28,9 +30,10 @@
 
     <h2>Quick links</h2>
     <div class="quick-links">
-      <a href="#">Manage users</a>
-      <a href="#">Approve sellers</a>
-      <a href="#">Manage products</a>
+      <a href="users.html">Manage users</a>
+      <a href="sellers.html">Approve sellers</a>
+      <a href="products.html">Manage products</a>
+      <a href="orders.html">View orders</a>
     </div>
   </main>
 
@@ -42,14 +45,29 @@
   <script src="../../js/api.js"></script>
   <script src="../../js/auth.js"></script>
   <script>
+    setupNavbar({
+      login: '../login.html',
+      signup: '../signup.html',
+      cart: '../customer/cart.html',
+      orders: '#',
+      dashboard: 'dashboard.html',
+      logout: '../login.html'
+    });
     (async () => {
       const profile = await requireRole(['admin'], '../login.html');
       if (!profile) return;
       document.getElementById('welcome').textContent = 'Welcome, ' + (profile.full_name || profile.email);
+      try {
+        const stats = await apiFetch('/admin/stats');
+        const cards = document.querySelectorAll('.stat-card .value');
+        cards[0].textContent = stats.userCount;
+        cards[1].textContent = stats.sellerPendingCount;
+        cards[2].textContent = stats.orderCount;
+      } catch (err) {
+        document.getElementById('welcome').textContent =
+          'Welcome, ' + (profile.full_name || profile.email) + ' (' + err.message + ')';
+      }
     })();
-    document.getElementById('logout-link').addEventListener('click', (e) => {
-      e.preventDefault(); logout('../login.html');
-    });
   </script>
 </body>
 </html>

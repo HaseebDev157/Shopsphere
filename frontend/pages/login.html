@@ -35,6 +35,14 @@
   <script src="../js/supabaseClient.js"></script>
   <script src="../js/auth.js"></script>
   <script>
+    setupNavbar({
+      login: 'login.html',
+      signup: 'signup.html',
+      cart: 'customer/cart.html',
+      orders: '#',
+      dashboard: '../index.html',
+      logout: 'login.html'
+    });
     const ROLE_HOME = {
       customer: '../index.html',
       seller: 'seller/dashboard.html',

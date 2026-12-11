@@ -26,3 +26,39 @@ async function logout(redirectPath) {
   await supabaseClient.auth.signOut();
   window.location.href = redirectPath;
 }
+
+async function setupNavbar(paths) {
+  const nav = document.querySelector('.navbar nav');
+  if (!nav) return;
+
+  const profile = await getProfile();
+  let links = '';
+
+  if (!profile) {
+    links =
+      `<a href="${paths.login}">Login</a>` +
+      `<a href="${paths.signup}">Sign up</a>`;
+  } else if (profile.role === 'customer') {
+    links =
+      `<a href="${paths.cart}">Cart</a>` +
+      `<a href="${paths.orders || '#'}">My orders</a>` +
+      '<a href="#" id="logout-link">Logout</a>';
+  } else if (profile.role === 'seller') {
+    links =
+      `<a href="${paths.dashboard}">Dashboard</a>` +
+      '<a href="#" id="logout-link">Logout</a>';
+  } else if (profile.role === 'admin') {
+    links =
+      `<a href="${paths.dashboard}">Dashboard</a>` +
+      '<a href="#" id="logout-link">Logout</a>';
+  }
+
+  nav.innerHTML = links;
+  const logoutLink = document.getElementById('logout-link');
+  if (logoutLink) {
+    logoutLink.addEventListener('click', (e) => {
+      e.preventDefault();
+      logout(paths.logout);
+    });
+  }
+}

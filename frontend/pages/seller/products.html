@@ -14,6 +14,7 @@
         <nav>
             <a href="dashboard.html">Dashboard</a>
             <a href="products.html">My products</a>
+            <a href="orders.html">Orders</a>
             <a href="#" id="logout-link">Logout</a>
         </nav>
     </header>
@@ -74,6 +75,14 @@
     <script src="../../js/auth.js"></script>
     <script src="../../js/utils.js"></script>
     <script>
+        setupNavbar({
+            login: '../login.html',
+            signup: '../signup.html',
+            cart: '../customer/cart.html',
+            orders: '#',
+            dashboard: 'dashboard.html',
+            logout: '../login.html'
+        });
         let myList = [];
         let editingId = null;
         const $ = (id) => document.getElementById(id);
@@ -175,8 +184,6 @@
         });
 
         $('cancel-btn').addEventListener('click', resetForm);
-        $('logout-link').addEventListener('click', (e) => { e.preventDefault(); logout('../login.html'); });
-
         init();
     </script>
 </body>

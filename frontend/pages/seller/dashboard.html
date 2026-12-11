@@ -12,6 +12,7 @@
     <nav>
       <a href="dashboard.html">Dashboard</a>
       <a href="products.html">My products</a>
+      <a href="orders.html">Orders</a>
       <a href="#" id="logout-link">Logout</a>
     </nav>
   </header>
@@ -23,6 +24,7 @@
       <div class="stat-card"><div class="label">My products</div><div class="value">0</div></div>
       <div class="stat-card"><div class="label">Orders</div><div class="value">0</div></div>
       <div class="stat-card"><div class="label">Revenue</div><div class="value">$0.00</div></div>
+      <div class="stat-card"><div class="label">Low stock</div><div class="value">0</div></div>
     </div>
 
     <h2>Quick links</h2>
@@ -39,14 +41,30 @@
   <script src="../../js/api.js"></script>
   <script src="../../js/auth.js"></script>
   <script>
+    setupNavbar({
+      login: '../login.html',
+      signup: '../signup.html',
+      cart: '../customer/cart.html',
+      orders: '#',
+      dashboard: 'dashboard.html',
+      logout: '../login.html'
+    });
     (async () => {
       const profile = await requireRole(['seller'], '../login.html');
       if (!profile) return;
       document.getElementById('welcome').textContent = 'Welcome, ' + (profile.full_name || profile.email);
+      try {
+        const stats = await apiFetch('/seller/stats');
+        const cards = document.querySelectorAll('.stat-card .value');
+        cards[0].textContent = stats.productCount;
+        cards[1].textContent = stats.orderCount;
+        cards[2].textContent = formatPrice(stats.revenue);
+        cards[3].textContent = stats.lowStockCount;
+      } catch (err) {
+        document.getElementById('welcome').textContent =
+          'Welcome, ' + (profile.full_name || profile.email) + ' (' + err.message + ')';
+      }
     })();
-    document.getElementById('logout-link').addEventListener('click', (e) => {
-      e.preventDefault(); logout('../login.html');
-    });
   </script>
 </body>
 </html>

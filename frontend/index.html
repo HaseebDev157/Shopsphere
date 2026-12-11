@@ -41,8 +41,17 @@
     <script src="js/config.js"></script>
     <script src="js/supabaseClient.js"></script>
     <script src="js/api.js"></script>
+    <script src="js/auth.js"></script>
     <script src="js/utils.js"></script>
     <script>
+        setupNavbar({
+            login: 'pages/login.html',
+            signup: 'pages/signup.html',
+            cart: 'pages/customer/cart.html',
+            orders: '#',
+            dashboard: 'index.html',
+            logout: 'index.html'
+        });
         const grid = document.getElementById('product-grid');
         const searchBox = document.getElementById('search');
         const categorySelect = document.getElementById('category');
