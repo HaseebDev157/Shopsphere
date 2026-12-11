@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>My Cart - Shopsphere</title>
+  <link rel="stylesheet" href="../../css/style.css">
+</head>
+<body>
+  <header class="navbar">
+    <h1>Shopsphere</h1>
+    <nav>
+      <a href="../../index.html">Home</a>
+      <a href="cart.html">Cart</a>
+      <a href="#" id="logout-link">Logout</a>
+    </nav>
+  </header>
+
+  <main class="container">
+    <h2>My cart</h2>
+    <div id="cart-area">Loading...</div>
+    <p id="msg"></p>
+  </main>
+
+  <footer class="footer">&copy; 2026 Shopsphere</footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="../../js/config.js"></script>
+  <script src="../../js/supabaseClient.js"></script>
+  <script src="../../js/api.js"></script>
+  <script src="../../js/auth.js"></script>
+  <script>
+    const area = document.getElementById('cart-area');
+    const msg = document.getElementById('msg');
+
+    async function init() {
+      const profile = await requireRole(['customer', 'seller'], '../login.html');
+      if (!profile) return;
+      await loadCart();
+    }
+
+    async function loadCart() {
+      try {
+        const items = await apiFetch('/cart');
+        if (items.length === 0) {
+          area.innerHTML = '<p>Your cart is empty. <a href="../../index.html">Browse products</a></p>';
+          return;
+        }
+        let total = 0;
+        const rows = items.map(i => {
+          const p = i.products;
+          const sub = Number(p.price) * i.quantity;
+          total += sub;
+          return `
+            <tr>
+              <td>${escapeHtml(p.name)}</td>
+              <td>${formatPrice(p.price)}</td>
+              <td><input type="number" class="qty-input" data-id="${i.id}"
+                         value="${i.quantity}" min="1" max="${p.stock}"></td>
+              <td>${formatPrice(sub)}</td>
+              <td><button class="danger" data-remove="${i.id}">Remove</button></td>
+            </tr>`;
+        }).join('');
+
+        area.innerHTML = `
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Product</th><th>Price</th><th>Quantity</th><th>Subtotal</th><th></th></tr></thead>
+              <tbody>${rows}</tbody>
+            </table>
+          </div>
+          <div class="cart-total">
+            <span>Total: <strong>${formatPrice(total)}</strong></span>
+            <button id="checkout-btn">Checkout</button>
+          </div>`;
+
+        document.getElementById('checkout-btn').addEventListener('click', () => {
+          msg.textContent = 'Checkout is coming in the next step.';
+        });
+      } catch (err) {
+        area.textContent = 'Error: ' + err.message;
+      }
+    }
+
+    area.addEventListener('change', async (e) => {
+      if (!e.target.classList.contains('qty-input')) return;
+      try {
+        await apiFetch('/cart/' + e.target.dataset.id, {
+          method: 'PUT',
+          body: JSON.stringify({ quantity: e.target.value })
+        });
+        msg.textContent = '';
+      } catch (err) {
+        msg.textContent = 'Error: ' + err.message;
+      }
+      await loadCart();
+    });
+
+    area.addEventListener('click', async (e) => {
+      const id = e.target.dataset.remove;
+      if (!id) return;
+      try {
+        await apiFetch('/cart/' + id, { method: 'DELETE' });
+        msg.textContent = '';
+      } catch (err) {
+        msg.textContent = 'Error: ' + err.message;
+      }
+      await loadCart();
+    });
+
+    document.getElementById('logout-link').addEventListener('click', (e) => {
+      e.preventDefault(); logout('../login.html');
+    });
+
+    init();
+  </script>
+</body>
+</html>

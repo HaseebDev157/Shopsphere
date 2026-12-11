@@ -4,6 +4,7 @@ import express from 'express';
 import cors from 'cors';
 import { supabase } from './config/supabase.js';
 import productRoutes from './routes/product.routes.js';
+import cartRoutes from './routes/cart.routes.js';
 import authRoutes from './routes/auth.routes.js';
 import { auth } from './middleware/auth.js';
 import { allowRoles } from './middleware/role.js';
@@ -25,6 +26,7 @@ app.get('/api/categories', async (req, res) => {
 
 app.use('/api/auth', authRoutes);
 app.use('/api/products', productRoutes);
+app.use('/api/cart', cartRoutes);
 
 // Temporary test route (we'll remove it later)
 app.get('/api/admin/ping', auth, allowRoles('admin'), (req, res) => {

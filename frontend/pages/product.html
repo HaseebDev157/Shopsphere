@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Product - Shopsphere</title>
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+  <header class="navbar">
+    <h1>Shopsphere</h1>
+    <nav>
+      <a href="../index.html">Home</a>
+      <a href="customer/cart.html">Cart</a>
+      <a href="login.html">Login</a>
+    </nav>
+  </header>
+
+  <main class="container">
+    <p><a href="../index.html">&larr; Back to products</a></p>
+    <div id="detail" class="detail">Loading...</div>
+  </main>
+
+  <footer class="footer">&copy; 2026 Shopsphere</footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="../js/config.js"></script>
+  <script src="../js/supabaseClient.js"></script>
+  <script src="../js/api.js"></script>
+  <script src="../js/auth.js"></script>
+  <script>
+    const id = new URLSearchParams(window.location.search).get('id');
+    const box = document.getElementById('detail');
+
+    async function load() {
+      if (!id) { box.textContent = 'No product selected.'; return; }
+      try {
+        const p = await apiFetch('/products/' + id);
+        box.innerHTML = `
+          <div class="detail-img">${p.image_url
+            ? `<img src="${escapeHtml(p.image_url)}" alt="${escapeHtml(p.name)}">`
+            : '<span>No image</span>'}</div>
+          <div class="detail-info">
+            <h2>${escapeHtml(p.name)}</h2>
+            <p class="muted">${escapeHtml(p.categories ? p.categories.name : 'Uncategorized')}</p>
+            <p class="price big">${formatPrice(p.price)}</p>
+            <p>${escapeHtml(p.description || 'No description.')}</p>
+            <p class="muted">${p.stock > 0 ? p.stock + ' in stock' : 'Out of stock'}</p>
+            ${p.stock > 0 ? `
+              <div class="qty-row">
+                <input type="number" id="qty" value="1" min="1" max="${p.stock}">
+                <button id="add-btn">Add to cart</button>
+              </div>` : ''}
+            <p id="msg"></p>
+          </div>`;
+
+        const btn = document.getElementById('add-btn');
+        if (btn) btn.addEventListener('click', () => addToCart(p.id));
+      } catch (err) {
+        box.textContent = 'Error: ' + err.message;
+      }
+    }
+
+    async function addToCart(productId) {
+      const msg = document.getElementById('msg');
+      const profile = await getProfile();
+      if (!profile) { window.location.href = 'login.html'; return; }
+
+      try {
+        await apiFetch('/cart', {
+          method: 'POST',
+          body: JSON.stringify({
+            product_id: productId,
+            quantity: document.getElementById('qty').value
+          })
+        });
+        msg.textContent = 'Added to cart!';
+      } catch (err) {
+        msg.textContent = 'Error: ' + err.message;
+      }
+    }
+
+    load();
+  </script>
+</body>
+</html>
