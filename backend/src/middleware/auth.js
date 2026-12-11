@@ -1,25 +1,64 @@
-import { supabase } from '../config/supabase.js';
+// Returns the logged-in user's profile (with role), or null
+async function getProfile() {
+  const { data: { session } } = await supabaseClient.auth.getSession();
+  if (!session) return null;
 
-export async function auth(req, res, next) {
-  const header = req.headers.authorization || '';
-  const token = header.startsWith('Bearer ') ? header.slice(7) : null;
-  if (!token) return res.status(401).json({ message: 'Not logged in' });
-
-  const { data, error } = await supabase.auth.getUser(token);
-  if (error || !data.user) {
-    return res.status(401).json({ message: 'Invalid or expired token' });
-  }
-
-  const { data: profile, error: profileError } = await supabase
+  const { data, error } = await supabaseClient
     .from('profiles')
     .select('id, full_name, email, role, is_approved')
-    .eq('id', data.user.id)
+    .eq('id', session.user.id)
     .single();
 
-  if (profileError || !profile) {
-    return res.status(403).json({ message: 'Profile not found' });
+  return error ? null : data;
+}
+
+// Use at the top of protected pages. Redirects if not allowed.
+async function requireRole(allowedRoles, loginPath) {
+  const profile = await getProfile();
+  if (!profile || !allowedRoles.includes(profile.role)) {
+    window.location.href = loginPath;
+    return null;
+  }
+  return profile;
+}
+
+async function logout(redirectPath) {
+  await supabaseClient.auth.signOut();
+  window.location.href = redirectPath;
+}
+
+async function setupNavbar(paths) {
+  const nav = document.querySelector('.navbar nav');
+  if (!nav) return;
+
+  const profile = await getProfile();
+  let links = '';
+
+  if (!profile) {
+    links =
+      `<a href="${paths.login}">Login</a>` +
+      `<a href="${paths.signup}">Sign up</a>`;
+  } else if (profile.role === 'customer') {
+    links =
+      `<a href="${paths.cart}">Cart</a>` +
+      `<a href="${paths.cart.replace('cart.html', 'orders.html')}">My orders</a>` +
+      '<a href="#" id="logout-link">Logout</a>';
+  } else if (profile.role === 'seller') {
+    links =
+      `<a href="${paths.dashboard}">Dashboard</a>` +
+      '<a href="#" id="logout-link">Logout</a>';
+  } else if (profile.role === 'admin') {
+    links =
+      `<a href="${paths.dashboard}">Dashboard</a>` +
+      '<a href="#" id="logout-link">Logout</a>';
   }
 
-  req.user = profile;
-  next();
-}
+  nav.innerHTML = links;
+  const logoutLink = document.getElementById('logout-link');
+  if (logoutLink) {
+    logoutLink.addEventListener('click', (e) => {
+      e.preventDefault();
+      logout(paths.logout);
+    });
+  }
+} 

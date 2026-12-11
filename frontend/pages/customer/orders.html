@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>My Orders - Shopsphere</title>
+  <link rel="stylesheet" href="../../css/style.css">
+</head>
+<body>
+  <header class="navbar">
+    <h1>Shopsphere</h1>
+    <nav></nav>
+  </header>
+
+  <main class="container">
+    <h2>My orders</h2>
+    <div id="orders-area">Loading...</div>
+    <p id="msg"></p>
+  </main>
+
+  <footer class="footer">&copy; 2026 Shopsphere</footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="../../js/config.js"></script>
+  <script src="../../js/supabaseClient.js"></script>
+  <script src="../../js/api.js"></script>
+  <script src="../../js/auth.js"></script>
+  <script>
+    setupNavbar({
+      login: '../login.html',
+      signup: '../signup.html',
+      cart: 'cart.html',
+      dashboard: '../../index.html',
+      logout: '../login.html'
+    });
+    const area = document.getElementById('orders-area');
+    const msg = document.getElementById('msg');
+
+    function statusBadge(status) {
+      const value = String(status || 'pending').toLowerCase();
+      let cls = 'badge-warn';
+      if (value === 'delivered' || value === 'paid' || value === 'shipped') cls = 'badge-success';
+      if (value === 'cancelled') cls = 'badge-danger';
+      return '<span class="badge ' + cls + '">' + escapeHtml(value) + '</span>';
+    }
+
+    // Only pending orders can be cancelled (the seller marking an item shipped changes this)
+    function canCancel(order) {
+      return order.status === 'pending';
+    }
+
+    async function loadOrders() {
+      try {
+        const orders = await apiFetch('/orders/mine');
+        if (!orders.length) {
+          area.innerHTML = '<p>No orders yet. <a href="../../index.html">Start shopping</a></p>';
+          return;
+        }
+        area.innerHTML = orders.map((o) => {
+          const rows = (o.order_items || []).map((i) => `
+            <tr>
+              <td>${escapeHtml(i.products ? i.products.name : '')}</td>
+              <td>${escapeHtml(i.quantity)}</td>
+              <td>${formatPrice(i.price)}</td>
+              <td>${statusBadge(i.status)}</td>
+            </tr>`).join('');
+          return `
+            <div class="panel">
+              <p>
+                <strong>Order placed ${escapeHtml(new Date(o.created_at).toLocaleString())}</strong>
+                ${statusBadge(o.status)} Payment: ${statusBadge(o.payment_status)}
+              </p>
+              <p class="muted">${escapeHtml(o.shipping_address)} &middot; ${escapeHtml(o.phone)}</p>
+              <div class="table-wrap">
+                <table>
+                  <thead><tr><th>Product</th><th>Qty</th><th>Price</th><th>Status</th></tr></thead>
+                  <tbody>${rows}</tbody>
+                </table>
+              </div>
+              <p>Total: <strong>${formatPrice(o.total)}</strong></p>
+              ${canCancel(o) ? `<button class="danger" data-cancel="${escapeHtml(o.id)}">Cancel order</button>` : ''}
+            </div>`;
+        }).join('');
+      } catch (err) {
+        area.textContent = 'Error: ' + err.message;
+      }
+    }
+
+    area.addEventListener('click', async (e) => {
+      const id = e.target.dataset.cancel;
+      if (!id) return;
+      if (!window.confirm('Cancel this order?')) return;
+      try {
+        await apiFetch('/orders/' + encodeURIComponent(id) + '/cancel', { method: 'PUT' });
+        msg.textContent = '';
+      } catch (err) {
+        msg.textContent = 'Error: ' + err.message;
+      }
+      await loadOrders();
+    });
+
+    (async () => {
+      const profile = await requireRole(['customer', 'seller'], '../login.html');
+      if (!profile) return;
+      await loadOrders();
+    })();
+  </script>
+</body>
+</html>

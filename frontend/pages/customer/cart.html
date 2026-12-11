@@ -79,14 +79,38 @@
           </div>
           <div class="cart-total">
             <span>Total: <strong>${formatPrice(total)}</strong></span>
-            <button id="checkout-btn">Checkout</button>
-          </div>`;
+          </div>
+          <form id="checkout-form" class="panel">
+            <h3>Checkout (cash on delivery)</h3>
+            <label>Shipping address</label>
+            <textarea id="address" rows="2" maxlength="300" required></textarea>
+            <label>Phone</label>
+            <input type="tel" id="phone" maxlength="20" required>
+            <button type="submit" id="checkout-btn">Place order</button>
+          </form>`;
 
-        document.getElementById('checkout-btn').addEventListener('click', () => {
-          msg.textContent = 'Checkout is coming in the next step.';
-        });
+        document.getElementById('checkout-form').addEventListener('submit', placeOrder);
       } catch (err) {
         area.textContent = 'Error: ' + err.message;
+      }
+    }
+
+    async function placeOrder(e) {
+      e.preventDefault();
+      const btn = document.getElementById('checkout-btn');
+      btn.disabled = true;
+      try {
+        await apiFetch('/orders', {
+          method: 'POST',
+          body: JSON.stringify({
+            shipping_address: document.getElementById('address').value,
+            phone: document.getElementById('phone').value
+          })
+        });
+        window.location.href = 'orders.html';
+      } catch (err) {
+        msg.textContent = 'Error: ' + err.message;
+        btn.disabled = false;
       }
     }
 
