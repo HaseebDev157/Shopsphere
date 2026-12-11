@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Login - Shopsphere</title>
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+  <header class="navbar">
+    <h1>Shopsphere</h1>
+    <nav>
+      <a href="../index.html">Home</a>
+      <a href="signup.html">Sign up</a>
+    </nav>
+  </header>
+
+  <main class="auth-card">
+    <h2>Log in</h2>
+    <form id="login-form">
+      <label>Email</label>
+      <input type="email" id="email" required>
+
+      <label>Password</label>
+      <input type="password" id="password" required>
+
+      <button type="submit">Log in</button>
+    </form>
+    <p id="msg"></p>
+    <p>No account? <a href="signup.html">Sign up</a></p>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="../js/config.js"></script>
+  <script src="../js/supabaseClient.js"></script>
+  <script src="../js/auth.js"></script>
+  <script>
+    const ROLE_HOME = {
+      customer: '../index.html',
+      seller: 'seller/dashboard.html',
+      admin: 'admin/dashboard.html'
+    };
+
+    document.getElementById('login-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const msg = document.getElementById('msg');
+      msg.textContent = 'Logging in...';
+
+      const email = document.getElementById('email').value.trim();
+      const password = document.getElementById('password').value;
+
+      const { error } = await supabaseClient.auth.signInWithPassword({ email, password });
+      if (error) { msg.textContent = 'Error: ' + error.message; return; }
+
+      const profile = await getProfile();
+      if (!profile) { msg.textContent = 'Profile not found. Contact the admin.'; return; }
+
+      if (profile.role === 'seller' && !profile.is_approved) {
+        await supabaseClient.auth.signOut();
+        msg.textContent = 'Your seller account is waiting for admin approval.';
+        return;
+      }
+
+      window.location.href = ROLE_HOME[profile.role];
+    });
+  </script>
+</body>
+</html>

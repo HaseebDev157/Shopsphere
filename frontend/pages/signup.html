@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sign up - Shopsphere</title>
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+  <header class="navbar">
+    <h1>Shopsphere</h1>
+    <nav>
+      <a href="../index.html">Home</a>
+      <a href="login.html">Login</a>
+    </nav>
+  </header>
+
+  <main class="auth-card">
+    <h2>Create an account</h2>
+    <form id="signup-form">
+      <label>Full name</label>
+      <input type="text" id="full_name" required>
+
+      <label>Email</label>
+      <input type="email" id="email" required>
+
+      <label>Password (min 6 characters)</label>
+      <input type="password" id="password" minlength="6" required>
+
+      <label>I want to</label>
+      <select id="role">
+        <option value="customer">Buy products (Customer)</option>
+        <option value="seller">Sell products (Seller)</option>
+      </select>
+
+      <button type="submit">Sign up</button>
+    </form>
+    <p id="msg"></p>
+    <p>Already have an account? <a href="login.html">Log in</a></p>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="../js/config.js"></script>
+  <script src="../js/supabaseClient.js"></script>
+  <script>
+    document.getElementById('signup-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const msg = document.getElementById('msg');
+      msg.textContent = 'Creating account...';
+
+      const full_name = document.getElementById('full_name').value.trim();
+      const email = document.getElementById('email').value.trim();
+      const password = document.getElementById('password').value;
+      const role = document.getElementById('role').value;
+
+      const { error } = await supabaseClient.auth.signUp({
+        email,
+        password,
+        options: { data: { full_name, role } }
+      });
+
+      if (error) { msg.textContent = 'Error: ' + error.message; return; }
+
+      msg.textContent = role === 'seller'
+        ? 'Account created. An admin must approve your seller account before you can log in.'
+        : 'Account created! Redirecting to login...';
+      setTimeout(() => { window.location.href = 'login.html'; }, 2500);
+    });
+  </script>
+</body>
+</html>

@@ -1,7 +1,12 @@
+
 import 'dotenv/config';
 import express from 'express';
 import cors from 'cors';
 import { supabase } from './config/supabase.js';
+import productRoutes from './routes/product.routes.js';
+import authRoutes from './routes/auth.routes.js';
+import { auth } from './middleware/auth.js';
+import { allowRoles } from './middleware/role.js';
 
 const app = express();
 
@@ -16,6 +21,14 @@ app.get('/api/categories', async (req, res) => {
   const { data, error } = await supabase.from('categories').select('*');
   if (error) return res.status(500).json({ error: error.message });
   res.json(data);
+});
+
+app.use('/api/auth', authRoutes);
+app.use('/api/products', productRoutes);
+
+// Temporary test route (we'll remove it later)
+app.get('/api/admin/ping', auth, allowRoles('admin'), (req, res) => {
+  res.json({ message: 'Hello admin ' + req.user.email });
 });
 
 const PORT = process.env.PORT || 5000;

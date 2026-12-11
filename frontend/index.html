@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Shopsphere</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+    <header class="navbar">
+        <h1>Shopsphere</h1>
+        <nav>
+            <a href="index.html">Home</a>
+            <a href="pages/login.html">Login</a>
+            <a href="pages/signup.html">Sign up</a>
+        </nav>
+    </header>
+
+    <section class="hero">
+        <h2>Find what you love</h2>
+        <p>Shop products from trusted sellers, all in one place.</p>
+    </section>
+
+    <main class="container">
+        <div class="toolbar">
+            <input type="text" id="search" placeholder="Search products...">
+            <select id="category">
+                <option value="">All categories</option>
+            </select>
+        </div>
+        <div id="product-grid" class="grid">Loading...</div>
+    </main>
+
+    <footer class="footer">&copy; 2026 Shopsphere. Software Engineering course project.</footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="js/config.js"></script>
+    <script src="js/supabaseClient.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/utils.js"></script>
+    <script>
+        const grid = document.getElementById('product-grid');
+        const searchBox = document.getElementById('search');
+        const categorySelect = document.getElementById('category');
+
+        async function loadCategories() {
+            const cats = await apiFetch('/categories');
+            cats.forEach(c => {
+                categorySelect.insertAdjacentHTML('beforeend',
+                    `<option value="${c.id}">${escapeHtml(c.name)}</option>`);
+            });
+        }
+
+        async function loadProducts() {
+            const params = new URLSearchParams();
+            if (searchBox.value.trim()) params.set('search', searchBox.value.trim());
+            if (categorySelect.value) params.set('category', categorySelect.value);
+
+            try {
+                const products = await apiFetch('/products?' + params.toString());
+                if (products.length === 0) { grid.textContent = 'No products found.'; return; }
+                grid.innerHTML = products.map(p => `
+          <div class="card">
+            <div class="card-img">${p.image_url
+                        ? `<img src="${escapeHtml(p.image_url)}" alt="${escapeHtml(p.name)}">`
+                        : '<span>No image</span>'}</div>
+            <h3>${escapeHtml(p.name)}</h3>
+            <p class="muted">${escapeHtml(p.categories ? p.categories.name : 'Uncategorized')}</p>
+            <p class="price">${formatPrice(p.price)}</p>
+            <p class="muted">${p.stock > 0 ? p.stock + ' in stock' : 'Out of stock'}</p>
+          </div>`).join('');
+            } catch (err) {
+                grid.textContent = 'Error: ' + err.message;
+            }
+        }
+
+        let timer;
+        searchBox.addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(loadProducts, 300); });
+        categorySelect.addEventListener('change', loadProducts);
+
+        loadCategories().then(loadProducts);
+    </script>
+</body>
+
+</html>
