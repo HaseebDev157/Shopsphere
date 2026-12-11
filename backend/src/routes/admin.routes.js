@@ -7,6 +7,7 @@ import {
   updateUserRole,
   updateSellerApproval,
   getAdminProducts,
+  setProductActive,
   getAdminOrders
 } from '../controllers/admin.controller.js';
 
@@ -18,6 +19,7 @@ router.get('/users', getAdminUsers);
 router.put('/users/:id/role', updateUserRole);
 router.put('/sellers/:id/approve', updateSellerApproval);
 router.get('/products', getAdminProducts);
+router.put('/products/:id/active', setProductActive);
 router.get('/orders', getAdminOrders);
 
 export default router;

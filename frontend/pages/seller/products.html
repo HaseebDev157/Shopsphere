@@ -35,6 +35,8 @@
                         <option value="">None</option>
                     </select></div>
             </div>
+            <label>Upload Product Image</label>
+            <input type="file" id="product_image" accept="image/jpeg,image/png,image/webp">
 
             <label>Image URL (optional)</label>
             <input type="url" id="image_url" placeholder="https://...">
@@ -74,6 +76,7 @@
     <script src="../../js/api.js"></script>
     <script src="../../js/auth.js"></script>
     <script>
+        alert("Seller Products JavaScript is running!");
         setupNavbar({
             login: '../login.html',
             signup: '../signup.html',
@@ -85,7 +88,36 @@
         let myList = [];
         let editingId = null;
         const $ = (id) => document.getElementById(id);
+        console.log("Product form:", $('product-form'));
+        console.log("Submit button:", $('save-btn'));
+        async function uploadProductImage(file) {
+            if (!file) return null;
 
+            const { data: { user }, error: userError } =
+                await supabaseClient.auth.getUser();
+
+            if (userError || !user) {
+                throw new Error('Please log in again.');
+            }
+
+            const fileExt = file.name.split('.').pop();
+            const fileName = `${crypto.randomUUID()}.${fileExt}`;
+            const filePath = `${user.id}/${fileName}`;
+
+            const { error } = await supabaseClient.storage
+                .from('product-images')
+                .upload(filePath, file);
+
+            if (error) {
+                throw error;
+            }
+
+            const { data } = supabaseClient.storage
+                .from('product-images')
+                .getPublicUrl(filePath);
+
+            return data.publicUrl;
+        }
         async function init() {
             const profile = await requireRole(['seller'], '../login.html');
             if (!profile) return;
@@ -128,29 +160,54 @@
         }
 
         $('product-form').addEventListener('submit', async (e) => {
-            e.preventDefault();
-            $('msg').textContent = 'Saving...';
-            const payload = {
-                name: $('name').value,
-                description: $('description').value,
-                price: $('price').value,
-                stock: $('stock').value,
-                category_id: $('category_id').value,
-                image_url: $('image_url').value.trim()
-            };
-            try {
-                if (editingId) {
-                    await apiFetch('/products/' + editingId, { method: 'PUT', body: JSON.stringify(payload) });
-                } else {
-                    await apiFetch('/products', { method: 'POST', body: JSON.stringify(payload) });
-                }
-                $('msg').textContent = 'Saved!';
-                resetForm();
-                await loadMine();
-            } catch (err) {
-                $('msg').textContent = 'Error: ' + err.message;
-            }
-        });
+ $('product-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+alert('Submit button is working!');
+    $('msg').textContent = 'Saving...';
+
+    const imageFile = $('product_image').files[0];
+    let uploadedImageUrl = $('image_url').value.trim();
+
+    try {
+        if (imageFile) {
+            $('msg').textContent = 'Uploading image...';
+            uploadedImageUrl = await uploadProductImage(imageFile);
+        }
+
+        const payload = {
+            name: $('name').value,
+            description: $('description').value,
+            price: $('price').value,
+            stock: $('stock').value,
+            category_id: $('category_id').value,
+            image_url: uploadedImageUrl
+        };
+
+        $('msg').textContent = 'Saving product...';
+
+        if (editingId) {
+            await apiFetch('/products/' + editingId, {
+                method: 'PUT',
+                body: JSON.stringify(payload)
+            });
+        } else {
+            await apiFetch('/products', {
+                method: 'POST',
+                body: JSON.stringify(payload)
+            });
+        }
+
+        $('msg').textContent = 'Product saved successfully!';
+
+        resetForm();
+        await loadMine();
+
+    } catch (err) {
+        console.error('Product save error:', err);
+        $('msg').textContent = 'Error: ' + err.message;
+    }
+});
+            });
 
         $('rows').addEventListener('click', async (e) => {
             const editId = e.target.dataset.edit;
