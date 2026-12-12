@@ -76,7 +76,6 @@
     <script src="../../js/api.js"></script>
     <script src="../../js/auth.js"></script>
     <script>
-        alert("Seller Products JavaScript is running!");
         setupNavbar({
             login: '../login.html',
             signup: '../signup.html',
@@ -88,8 +87,6 @@
         let myList = [];
         let editingId = null;
         const $ = (id) => document.getElementById(id);
-        console.log("Product form:", $('product-form'));
-        console.log("Submit button:", $('save-btn'));
         async function uploadProductImage(file) {
             if (!file) return null;
 
@@ -160,54 +157,49 @@
         }
 
         $('product-form').addEventListener('submit', async (e) => {
- $('product-form').addEventListener('submit', async (e) => {
-    e.preventDefault();
-alert('Submit button is working!');
-    $('msg').textContent = 'Saving...';
+            e.preventDefault();
+            $('msg').textContent = 'Saving...';
 
-    const imageFile = $('product_image').files[0];
-    let uploadedImageUrl = $('image_url').value.trim();
+            const imageFile = $('product_image').files[0];
+            let imageUrl = $('image_url').value.trim();
 
-    try {
-        if (imageFile) {
-            $('msg').textContent = 'Uploading image...';
-            uploadedImageUrl = await uploadProductImage(imageFile);
-        }
+            try {
+                if (imageFile) {
+                    $('msg').textContent = 'Uploading image...';
+                    imageUrl = await uploadProductImage(imageFile);
+                }
 
-        const payload = {
-            name: $('name').value,
-            description: $('description').value,
-            price: $('price').value,
-            stock: $('stock').value,
-            category_id: $('category_id').value,
-            image_url: uploadedImageUrl
-        };
+                const payload = {
+                    name: $('name').value,
+                    description: $('description').value,
+                    price: $('price').value,
+                    stock: $('stock').value,
+                    category_id: $('category_id').value,
+                    image_url: imageUrl
+                };
 
-        $('msg').textContent = 'Saving product...';
+                $('msg').textContent = 'Saving product...';
 
-        if (editingId) {
-            await apiFetch('/products/' + editingId, {
-                method: 'PUT',
-                body: JSON.stringify(payload)
-            });
-        } else {
-            await apiFetch('/products', {
-                method: 'POST',
-                body: JSON.stringify(payload)
-            });
-        }
+                if (editingId) {
+                    await apiFetch('/products/' + editingId, {
+                        method: 'PUT',
+                        body: JSON.stringify(payload)
+                    });
+                } else {
+                    await apiFetch('/products', {
+                        method: 'POST',
+                        body: JSON.stringify(payload)
+                    });
+                }
 
-        $('msg').textContent = 'Product saved successfully!';
-
-        resetForm();
-        await loadMine();
-
-    } catch (err) {
-        console.error('Product save error:', err);
-        $('msg').textContent = 'Error: ' + err.message;
-    }
-});
-            });
+                resetForm();
+                $('msg').textContent = 'Product saved successfully!';
+                await loadMine();
+            } catch (err) {
+                console.error('Product save error:', err);
+                $('msg').textContent = 'Error: ' + err.message;
+            }
+        });
 
         $('rows').addEventListener('click', async (e) => {
             const editId = e.target.dataset.edit;
