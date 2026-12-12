@@ -1,6 +1,7 @@
 import { supabase } from '../config/supabase.js';
 
 // GET /api/seller/stats
+
 export async function getSellerStats(req, res) {
   const sellerId = req.user.id;
 
@@ -8,26 +9,40 @@ export async function getSellerStats(req, res) {
     supabase.from('products')
       .select('id', { count: 'exact', head: true })
       .eq('seller_id', sellerId),
+
     supabase.from('products')
       .select('id', { count: 'exact', head: true })
       .eq('seller_id', sellerId)
       .eq('is_active', true)
       .lte('stock', 5),
+
     supabase.from('order_items')
-      .select('order_id, quantity, price, orders(status)')
+      .select('order_id, quantity, price, status, orders(status)')
       .eq('seller_id', sellerId)
   ]);
 
-  const failed = [products, lowStock, items].find((r) => r.error);
-  if (failed) return res.status(500).json({ message: failed.error.message });
+  const failed = [products, lowStock, items].find(r => r.error);
+  if (failed) {
+    return res.status(500).json({ message: failed.error.message });
+  }
 
-  // Orders and revenue ignore cancelled orders
   const orderIds = new Set();
   let revenue = 0;
+
+  let pendingCount = 0;
+  let shippedCount = 0;
+  let deliveredCount = 0;
+
   for (const item of items.data || []) {
     if (item.orders && item.orders.status !== 'cancelled') {
       orderIds.add(item.order_id);
       revenue += Number(item.price) * Number(item.quantity);
+
+      const status = String(item.status || 'pending').toLowerCase();
+
+      if (status === 'pending') pendingCount++;
+      if (status === 'shipped') shippedCount++;
+      if (status === 'delivered') deliveredCount++;
     }
   }
 
@@ -35,9 +50,13 @@ export async function getSellerStats(req, res) {
     productCount: products.count || 0,
     orderCount: orderIds.size,
     revenue,
-    lowStockCount: lowStock.count || 0
+    lowStockCount: lowStock.count || 0,
+    pendingCount,
+    shippedCount,
+    deliveredCount
   });
 }
+
 
 // GET /api/seller/orders  (only this seller's items, grouped by order, newest first)
 export async function getSellerOrders(req, res) {
