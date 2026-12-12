@@ -1,80 +1,370 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Sign up - Shopsphere</title>
+  <title>Create Account | ShopSphere</title>
+
   <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/auth.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 </head>
-<body>
-  <header class="navbar">
-    <h1>Shopsphere</h1>
-    <nav>
-      <a href="../index.html">Home</a>
-      <a href="login.html">Login</a>
-    </nav>
-  </header>
 
-  <main class="auth-card">
-    <h2>Create an account</h2>
-    <form id="signup-form">
-      <label>Full name</label>
-      <input type="text" id="full_name" required>
+<body class="auth-page-body">
 
-      <label>Email</label>
-      <input type="email" id="email" required>
+  <main class="auth-layout signup-layout">
 
-      <label>Password (min 6 characters)</label>
-      <input type="password" id="password" minlength="6" required>
+    <!-- LEFT VISUAL SECTION -->
+    <section class="auth-visual">
 
-      <label>I want to</label>
-      <select id="role">
-        <option value="customer">Buy products (Customer)</option>
-        <option value="seller">Sell products (Seller)</option>
-      </select>
+      <div class="visual-top">
+        <a href="../index.html" class="brand-logo">
+          <span class="brand-icon">
+            <i class="fa-solid fa-bag-shopping"></i>
+          </span>
+          Shop<span>Sphere</span>
+        </a>
 
-      <button type="submit">Sign up</button>
-    </form>
-    <p id="msg"></p>
-    <p>Already have an account? <a href="login.html">Log in</a></p>
+        <span class="visual-tag">JOIN THE COMMUNITY</span>
+      </div>
+
+      <div class="visual-content">
+
+        <div class="visual-orbit orbit-one"></div>
+        <div class="visual-orbit orbit-two"></div>
+
+        <div class="visual-main-icon">
+          <i class="fa-solid fa-rocket"></i>
+        </div>
+
+        <div class="floating-card floating-card-one">
+          <i class="fa-solid fa-user-plus"></i>
+          <div>
+            <strong>Get Started</strong>
+            <small>Create your account</small>
+          </div>
+        </div>
+
+        <div class="floating-card floating-card-two">
+          <i class="fa-solid fa-handshake"></i>
+          <div>
+            <strong>Grow Together</strong>
+            <small>Be part of ShopSphere</small>
+          </div>
+        </div>
+
+        <h1>Your journey starts here.</h1>
+
+        <p>
+          Create your ShopSphere account and become part of
+          a connected shopping and selling experience.
+        </p>
+      </div>
+
+      <div class="visual-footer">
+        <span>© 2026 ShopSphere</span>
+        <span>Smart. Simple. Connected.</span>
+      </div>
+
+    </section>
+
+    <!-- RIGHT FORM SECTION -->
+    <section class="auth-form-section">
+
+      <div class="mobile-brand">
+        <a href="../index.html" class="brand-logo">
+          <span class="brand-icon">
+            <i class="fa-solid fa-bag-shopping"></i>
+          </span>
+          Shopsphere
+        </a>
+      </div>
+
+      <div class="auth-form-wrapper signup-form-wrapper">
+
+        <div class="auth-heading">
+          <span class="form-eyebrow">GET STARTED</span>
+          <h2>Create your account</h2>
+          <p>Fill in your details to join ShopSphere.</p>
+        </div>
+
+        <form id="signup-form">
+
+          <div class="form-group">
+            <label for="full_name">Full Name</label>
+
+            <div class="input-wrapper">
+              <i class="fa-regular fa-user"></i>
+              <input type="text" id="full_name" placeholder="Enter your full name" autocomplete="name" required>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="email">Email Address</label>
+
+            <div class="input-wrapper">
+              <i class="fa-regular fa-envelope"></i>
+              <input type="email" id="email" placeholder="name@example.com" autocomplete="email" required>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="password">Password</label>
+
+            <div class="input-wrapper">
+              <i class="fa-solid fa-lock"></i>
+
+              <input type="password" id="password" placeholder="Minimum 6 characters" minlength="6"
+                autocomplete="new-password" required>
+
+              <button type="button" class="toggle-password" id="toggle-password" aria-label="Show password">
+                <i class="fa-regular fa-eye"></i>
+              </button>
+            </div>
+
+            <div class="password-strength">
+              <div class="strength-track">
+                <span id="strength-bar"></span>
+              </div>
+              <small id="strength-text">Password strength</small>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="confirm-password">Confirm Password</label>
+
+            <div class="input-wrapper">
+              <i class="fa-solid fa-lock"></i>
+
+              <input type="password" id="confirm-password" placeholder="Re-enter your password"
+                autocomplete="new-password" required>
+
+              <button type="button" class="toggle-password" id="toggle-confirm" aria-label="Show confirm password">
+                <i class="fa-regular fa-eye"></i>
+              </button>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="role">Choose Account Type</label>
+
+            <div class="input-wrapper role-input">
+              <i class="fa-solid fa-user-tag"></i>
+
+              <select id="role">
+                <option value="customer">Customer - Buy Products</option>
+                <option value="seller">Seller - Sell Products</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group" id="whatsapp-group" style="display: none;">
+            <label for="whatsapp_number">WhatsApp Number</label>
+
+            <div class="input-wrapper">
+              <i class="fa-brands fa-whatsapp"></i>
+
+              <input type="tel" id="whatsapp_number" placeholder="e.g. 923001234567" autocomplete="tel">
+            </div>
+
+            <small class="form-hint">
+              Enter your WhatsApp number with country code (e.g. 923001234567).
+            </small>
+          </div>
+
+          <button type="submit" class="auth-submit">
+            <span>Create Account</span>
+            <i class="fa-solid fa-arrow-right"></i>
+          </button>
+
+        </form>
+
+        <p id="msg" class="auth-message" aria-live="polite"></p>
+
+        <div class="auth-security">
+          <i class="fa-solid fa-shield-halved"></i>
+          Your account information is securely handled.
+        </div>
+
+        <div class="auth-bottom">
+          <p>
+            Already have an account?
+            <a href="login.html">Sign in</a>
+          </p>
+
+          <a href="../index.html" class="back-home">
+            <i class="fa-solid fa-arrow-left"></i>
+            Back to Home
+          </a>
+        </div>
+
+      </div>
+
+    </section>
+
   </main>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="../js/config.js"></script>
   <script src="../js/supabaseClient.js"></script>
   <script src="../js/auth.js"></script>
+
   <script>
     setupNavbar({
       login: 'login.html',
       signup: 'signup.html',
+      home: '../index.html',
       cart: 'customer/cart.html',
-      orders: '#',
+      orders: 'customer/orders.html',
       dashboard: '../index.html',
       logout: 'login.html'
     });
+
+    // Password visibility
+    function setupPasswordToggle(inputId, buttonId) {
+      const input = document.getElementById(inputId);
+      const button = document.getElementById(buttonId);
+
+      button.addEventListener('click', () => {
+        const isHidden = input.type === 'password';
+
+        input.type = isHidden ? 'text' : 'password';
+
+        button.innerHTML = isHidden
+          ? '<i class="fa-regular fa-eye-slash"></i>'
+          : '<i class="fa-regular fa-eye"></i>';
+      });
+    }
+
+    setupPasswordToggle('password', 'toggle-password');
+    // Show WhatsApp field only when Seller is selected
+const roleSelect = document.getElementById('role');
+const whatsappGroup = document.getElementById('whatsapp-group');
+const whatsappInput = document.getElementById('whatsapp_number');
+
+function toggleWhatsappField() {
+    const isSeller = roleSelect.value === 'seller';
+
+    whatsappGroup.style.display = isSeller ? 'block' : 'none';
+    whatsappInput.required = isSeller;
+
+    if (!isSeller) {
+        whatsappInput.value = '';
+    }
+}
+
+roleSelect.addEventListener('change', toggleWhatsappField);
+toggleWhatsappField();
+    setupPasswordToggle('confirm-password', 'toggle-confirm');
+
+    // Password strength indicator
+    const passwordInput = document.getElementById('password');
+    const strengthBar = document.getElementById('strength-bar');
+    const strengthText = document.getElementById('strength-text');
+
+    passwordInput.addEventListener('input', () => {
+      const password = passwordInput.value;
+
+      let score = 0;
+
+      if (password.length >= 6) score++;
+      if (password.length >= 10) score++;
+      if (/[A-Z]/.test(password)) score++;
+      if (/[0-9]/.test(password)) score++;
+      if (/[^A-Za-z0-9]/.test(password)) score++;
+
+      const levels = [
+        { width: '0%', text: 'Password strength', class: '' },
+        { width: '25%', text: 'Weak password', class: 'weak' },
+        { width: '45%', text: 'Fair password', class: 'fair' },
+        { width: '65%', text: 'Good password', class: 'good' },
+        { width: '85%', text: 'Strong password', class: 'strong' },
+        { width: '100%', text: 'Very strong password', class: 'strong' }
+      ];
+
+      const level = password.length === 0
+        ? levels[0]
+        : levels[score];
+
+      strengthBar.style.width = level.width;
+      strengthBar.className = level.class;
+      strengthText.textContent = level.text;
+    });
+
+    // Existing Supabase Sign Up
     document.getElementById('signup-form').addEventListener('submit', async (e) => {
       e.preventDefault();
+
       const msg = document.getElementById('msg');
-      msg.textContent = 'Creating account...';
+      const submitBtn = document.querySelector('.auth-submit');
 
       const full_name = document.getElementById('full_name').value.trim();
       const email = document.getElementById('email').value.trim();
-      const password = document.getElementById('password').value;
+      const password = passwordInput.value;
+      const confirmPassword = document.getElementById('confirm-password').value;
       const role = document.getElementById('role').value;
+      const whatsapp_number = whatsappInput.value.trim();
+console.log('Selected role:', role);
+console.log('WhatsApp number:', whatsapp_number);
 
-      const { error } = await supabaseClient.auth.signUp({
-        email,
-        password,
-        options: { data: { full_name, role } }
-      });
+      if (password.length < 6) {
+        msg.textContent = 'Password must contain at least 6 characters.';
+        msg.className = 'auth-message error';
+        return;
+      }
 
-      if (error) { msg.textContent = 'Error: ' + error.message; return; }
+      if (password !== confirmPassword) {
+        msg.textContent = 'Passwords do not match.';
+        msg.className = 'auth-message error';
+        return;
+      }
 
-      msg.textContent = role === 'seller'
-        ? 'Account created. An admin must approve your seller account before you can log in.'
-        : 'Account created! Redirecting to login...';
-      setTimeout(() => { window.location.href = 'login.html'; }, 2500);
+      msg.textContent = 'Creating account...';
+      msg.className = 'auth-message loading';
+      submitBtn.disabled = true;
+
+      try {
+        const { error } = await supabaseClient.auth.signUp({
+          email,
+          password,
+          options: {
+            data: {
+              full_name,
+              role,
+              whatsapp_number: role === 'seller'
+            ? whatsappInput.value.trim()
+            : null
+            }
+          }
+        });
+
+        if (error) {
+          msg.textContent = 'Error: ' + error.message;
+          msg.className = 'auth-message error';
+          return;
+        }
+
+        msg.textContent = role === 'seller'
+          ? 'Account created. An admin must approve your seller account before you can log in.'
+          : 'Account created! Redirecting to login...';
+
+        msg.className = 'auth-message success';
+
+        setTimeout(() => {
+          window.location.href = 'login.html';
+        }, 2500);
+
+      } catch (error) {
+        msg.textContent = 'Something went wrong. Please try again.';
+        msg.className = 'auth-message error';
+        console.error(error);
+
+      } finally {
+        submitBtn.disabled = false;
+      }
     });
   </script>
+
 </body>
+
 </html>

@@ -1,70 +1,173 @@
+
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Seller Dashboard - Shopsphere</title>
-  <link rel="stylesheet" href="../../css/style.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Seller Dashboard - ShopSphere</title>
+    <link rel="stylesheet" href="../../css/style.css">
 </head>
-<body>
-  <header class="navbar">
-    <h1>Shopsphere - Seller</h1>
-    <nav>
-      <a href="dashboard.html">Dashboard</a>
-      <a href="products.html">My products</a>
-      <a href="orders.html">Orders</a>
-      <a href="#" id="logout-link">Logout</a>
-    </nav>
-  </header>
 
-  <main class="container">
-    <h2 id="welcome">Loading...</h2>
+<body class="seller-layout">
 
-    <div class="stats">
-      <div class="stat-card"><div class="label">My products</div><div class="value">0</div></div>
-      <div class="stat-card"><div class="label">Orders</div><div class="value">0</div></div>
-      <div class="stat-card"><div class="label">Revenue</div><div class="value">0.00</div></div>
-      <div class="stat-card"><div class="label">Low stock</div><div class="value">0</div></div>
+    <!-- Seller Sidebar -->
+    <aside class="seller-sidebar">
+
+        <div class="sidebar-brand">
+            <a href="../../index.html">
+                <h1>Shop<span>Sphere</span></h1>
+            </a>
+            <p>SELLER PANEL</p>
+        </div>
+
+        <div class="sidebar-section">
+            <p class="sidebar-heading">MAIN MENU</p>
+
+            <nav class="sidebar-nav">
+
+                <a href="../../index.html">
+                    <span class="sidebar-icon">⌂</span>
+                    Home
+                </a>
+
+                <a href="dashboard.html" class="active">
+                    <span class="sidebar-icon">▤</span>
+                    Dashboard
+                </a>
+
+                <a href="products.html">
+                    <span class="sidebar-icon">▦</span>
+                    My Products
+                </a>
+
+                <a href="orders.html">
+                    <span class="sidebar-icon">▤</span>
+                    Orders
+                </a>
+
+            </nav>
+        </div>
+
+        <div class="sidebar-bottom">
+
+            <p id="sidebar-user" class="sidebar-user">Seller</p>
+
+            <a href="#" id="logout-link" class="logout-item">
+                <span class="sidebar-icon">↪</span>
+                Logout
+            </a>
+
+        </div>
+
+    </aside>
+
+    <!-- Main Content -->
+    <div class="seller-main">
+
+        <header class="seller-topbar">
+            <div>
+                <h2>Seller Dashboard</h2>
+                <p>Manage your store and track performance.</p>
+            </div>
+        </header>
+
+        <main class="seller-content">
+
+            <section class="seller-welcome">
+                <h2 id="welcome">Loading...</h2>
+                <p>Here's an overview of your store.</p>
+            </section>
+
+            <!-- Statistics -->
+            <div class="stats">
+
+                <div class="stat-card">
+                    <div class="label">My Products</div>
+                    <div class="value">0</div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="label">Orders</div>
+                    <div class="value">0</div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="label">Revenue</div>
+                    <div class="value">0.00</div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="label">Low Stock</div>
+                    <div class="value">0</div>
+                </div>
+
+            </div>
+
+            <!-- Quick Links -->
+            <section class="panel">
+                <h2>Quick Actions</h2>
+                <p class="muted">Manage your store efficiently.</p>
+
+                <div class="quick-links">
+                    <a href="products.html">Manage Products</a>
+                    <a href="orders.html">View Orders</a>
+                </div>
+            </section>
+
+        </main>
+
+        <footer class="footer">
+            &copy; 2026 ShopSphere. All rights reserved.
+        </footer>
+
     </div>
 
-    <h2>Quick links</h2>
-    <div class="quick-links">
-      <a href="products.html">Manage products</a>
-    </div>
-  </main>
+    <!-- Existing Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="../../js/config.js"></script>
+    <script src="../../js/supabaseClient.js"></script>
+    <script src="../../js/api.js"></script>
+    <script src="../../js/auth.js"></script>
 
-  <footer class="footer">&copy; 2026 Shopsphere</footer>
+    <script>
 
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="../../js/config.js"></script>
-  <script src="../../js/supabaseClient.js"></script>
-  <script src="../../js/api.js"></script>
-  <script src="../../js/auth.js"></script>
-  <script>
-    setupNavbar({
-      login: '../login.html',
-      signup: '../signup.html',
-      cart: '../customer/cart.html',
-      orders: '#',
-      dashboard: 'dashboard.html',
-      logout: '../login.html'
-    });
-    (async () => {
-      const profile = await requireRole(['seller'], '../login.html');
-      if (!profile) return;
-      document.getElementById('welcome').textContent = 'Welcome, ' + (profile.full_name || profile.email);
-      try {
-        const stats = await apiFetch('/seller/stats');
-        const cards = document.querySelectorAll('.stat-card .value');
-        cards[0].textContent = stats.productCount;
-        cards[1].textContent = stats.orderCount;
-        cards[2].textContent = formatPrice(stats.revenue);
-        cards[3].textContent = stats.lowStockCount;
-      } catch (err) {
-        document.getElementById('welcome').textContent =
-          'Welcome, ' + (profile.full_name || profile.email) + ' (' + err.message + ')';
-      }
-    })();
-  </script>
+        setupNavbar();
+
+        (async () => {
+
+            const profile = await requireRole(['seller'], '../login.html');
+
+            if (!profile) return;
+
+            document.getElementById('welcome').textContent =
+                'Welcome, ' + (profile.full_name || profile.email);
+
+            document.getElementById('sidebar-user').textContent =
+                'Hi, ' + (profile.full_name || profile.email);
+
+            try {
+
+                const stats = await apiFetch('/seller/stats');
+
+                const cards = document.querySelectorAll('.stat-card .value');
+
+                cards[0].textContent = stats.productCount;
+                cards[1].textContent = stats.orderCount;
+                cards[2].textContent = formatPrice(stats.revenue);
+                cards[3].textContent = stats.lowStockCount;
+
+            } catch (err) {
+
+                document.getElementById('welcome').textContent =
+                    'Welcome, ' + (profile.full_name || profile.email) +
+                    ' (' + err.message + ')';
+
+            }
+
+        })();
+
+    </script>
+
 </body>
 </html>

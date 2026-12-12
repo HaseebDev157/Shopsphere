@@ -1,109 +1,206 @@
+
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>My Orders - Shopsphere</title>
-  <link rel="stylesheet" href="../../css/style.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>My Orders - Shopsphere</title>
+
+    <link rel="stylesheet" href="../../css/style.css">
+    <link rel="stylesheet" href="../../css/customer.css">
 </head>
-<body>
-  <header class="navbar">
-    <h1>Shopsphere</h1>
-    <nav></nav>
-  </header>
 
-  <main class="container">
-    <h2>My orders</h2>
-    <div id="orders-area">Loading...</div>
-    <p id="msg"></p>
-  </main>
+<body class="customer-page">
 
-  <footer class="footer">&copy; 2026 Shopsphere</footer>
+    <header class="navbar">
+        <h1>Shop<span>Sphere</span></h1>
+        <nav></nav>
+    </header>
 
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="../../js/config.js"></script>
-  <script src="../../js/supabaseClient.js"></script>
-  <script src="../../js/api.js"></script>
-  <script src="../../js/auth.js"></script>
-  <script>
-    setupNavbar({
-      login: '../login.html',
-      signup: '../signup.html',
-      cart: 'cart.html',
-      dashboard: '../../index.html',
-      logout: '../login.html'
-    });
-    const area = document.getElementById('orders-area');
-    const msg = document.getElementById('msg');
+    <main class="container">
 
-    function statusBadge(status) {
-      const value = String(status || 'pending').toLowerCase();
-      let cls = 'badge-warn';
-      if (value === 'delivered' || value === 'paid' || value === 'shipped') cls = 'badge-success';
-      if (value === 'cancelled') cls = 'badge-danger';
-      return '<span class="badge ' + cls + '">' + escapeHtml(value) + '</span>';
-    }
+        <div class="customer-heading">
+            <p class="eyebrow">YOUR SHOPPING</p>
+            <h2>My Orders</h2>
+            <p>Track your purchases and check your order status.</p>
+        </div>
 
-    // Only pending orders can be cancelled (the seller marking an item shipped changes this)
-    function canCancel(order) {
-      return order.status === 'pending';
-    }
+        <div id="orders-area">
+            Loading...
+        </div>
 
-    async function loadOrders() {
-      try {
-        const orders = await apiFetch('/orders/mine');
-        if (!orders.length) {
-          area.innerHTML = '<p>No orders yet. <a href="../../index.html">Start shopping</a></p>';
-          return;
+        <p id="msg"></p>
+
+    </main>
+
+    <footer class="footer">
+        &copy; 2026 Shopsphere. All rights reserved.
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="../../js/config.js"></script>
+    <script src="../../js/supabaseClient.js"></script>
+    <script src="../../js/api.js"></script>
+    <script src="../../js/auth.js"></script>
+
+    <script>
+        setupNavbar({
+            home: '../../index.html',
+            login: '../login.html',
+            signup: '../signup.html',
+            orders: 'orders.html',
+            cart: 'cart.html',
+            dashboard: '../../index.html',
+            logout: '../login.html'
+        });
+
+        const area = document.getElementById('orders-area');
+        const msg = document.getElementById('msg');
+
+        function statusBadge(status) {
+            const value = String(status || 'pending').toLowerCase();
+            let cls = 'badge-warn';
+
+            if (value === 'delivered' || value === 'paid' || value === 'shipped') {
+                cls = 'badge-success';
+            }
+
+            if (value === 'cancelled') {
+                cls = 'badge-danger';
+            }
+
+            return '<span class="badge ' + cls + '">' + escapeHtml(value) + '</span>';
         }
-        area.innerHTML = orders.map((o) => {
-          const rows = (o.order_items || []).map((i) => `
-            <tr>
-              <td>${escapeHtml(i.products ? i.products.name : '')}</td>
-              <td>${escapeHtml(i.quantity)}</td>
-              <td>${formatPrice(i.price)}</td>
-              <td>${statusBadge(i.status)}</td>
-            </tr>`).join('');
-          return `
-            <div class="panel">
-              <p>
-                <strong>Order placed ${escapeHtml(new Date(o.created_at).toLocaleString())}</strong>
-                ${statusBadge(o.status)} Payment: ${statusBadge(o.payment_status)}
-              </p>
-              <p class="muted">${escapeHtml(o.shipping_address)} &middot; ${escapeHtml(o.phone)}</p>
-              <div class="table-wrap">
-                <table>
-                  <thead><tr><th>Product</th><th>Qty</th><th>Price</th><th>Status</th></tr></thead>
-                  <tbody>${rows}</tbody>
-                </table>
-              </div>
-              <p>Total: <strong>${formatPrice(o.total)}</strong></p>
-              ${canCancel(o) ? `<button class="danger" data-cancel="${escapeHtml(o.id)}">Cancel order</button>` : ''}
-            </div>`;
-        }).join('');
-      } catch (err) {
-        area.textContent = 'Error: ' + err.message;
-      }
-    }
 
-    area.addEventListener('click', async (e) => {
-      const id = e.target.dataset.cancel;
-      if (!id) return;
-      if (!window.confirm('Cancel this order?')) return;
-      try {
-        await apiFetch('/orders/' + encodeURIComponent(id) + '/cancel', { method: 'PUT' });
-        msg.textContent = '';
-      } catch (err) {
-        msg.textContent = 'Error: ' + err.message;
-      }
-      await loadOrders();
-    });
+        // Only pending orders can be cancelled
+        function canCancel(order) {
+            return order.status === 'pending';
+        }
 
-    (async () => {
-      const profile = await requireRole(['customer', 'seller'], '../login.html');
-      if (!profile) return;
-      await loadOrders();
-    })();
-  </script>
+        async function loadOrders() {
+            try {
+                const orders = await apiFetch('/orders/mine');
+
+                if (!orders.length) {
+                    area.innerHTML = `
+                        <div class="panel empty-orders">
+                            <div class="empty-orders-icon">📦</div>
+                            <h2>No orders yet</h2>
+                            <p>You haven't placed any orders yet. Start shopping and your purchases will appear here.</p>
+                            <a href="../../index.html" class="btn">Start Shopping</a>
+                        </div>
+                    `;
+                    return;
+                }
+
+                area.innerHTML = orders.map((o) => {
+
+                    const rows = (o.order_items || []).map((i) => `
+                        <tr>
+                            <td><strong>${escapeHtml(i.products ? i.products.name : '')}</strong></td>
+                            <td>${escapeHtml(i.quantity)}</td>
+                            <td>${formatPrice(i.price)}</td>
+                            <td>${statusBadge(i.status)}</td>
+                        </tr>
+                    `).join('');
+
+                    return `
+                        <div class="panel order-card">
+
+                            <div class="order-header">
+                                <div>
+                                    <p class="order-label">ORDER PLACED</p>
+                                    <strong>${escapeHtml(new Date(o.created_at).toLocaleString())}</strong>
+                                </div>
+
+                                <div class="order-status">
+                                    ${statusBadge(o.status)}
+                                </div>
+                            </div>
+
+                            <div class="order-info">
+                                <div>
+                                    <span>Payment Status</span>
+                                    ${statusBadge(o.payment_status)}
+                                </div>
+
+                                <div>
+                                    <span>Delivery Address</span>
+                                    <strong>${escapeHtml(o.shipping_address)}</strong>
+                                </div>
+
+                                <div>
+                                    <span>Phone Number</span>
+                                    <strong>${escapeHtml(o.phone)}</strong>
+                                </div>
+                            </div>
+
+                            <div class="table-wrap">
+                                <table>
+                                    <thead>
+                                        <tr>
+                                            <th>Product</th>
+                                            <th>Quantity</th>
+                                            <th>Price</th>
+                                            <th>Status</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>${rows}</tbody>
+                                </table>
+                            </div>
+
+                            <div class="order-footer">
+                                <div>
+                                    <span>Order Total</span>
+                                    <strong>${formatPrice(o.total)}</strong>
+                                </div>
+
+                                ${canCancel(o) ? `
+                                    <button class="danger" data-cancel="${escapeHtml(o.id)}">
+                                        Cancel Order
+                                    </button>
+                                ` : ''}
+                            </div>
+
+                        </div>
+                    `;
+                }).join('');
+
+            } catch (err) {
+                area.textContent = 'Error: ' + err.message;
+            }
+        }
+
+        area.addEventListener('click', async (e) => {
+            const id = e.target.dataset.cancel;
+
+            if (!id) return;
+
+            if (!window.confirm('Cancel this order?')) return;
+
+            try {
+                await apiFetch('/orders/' + encodeURIComponent(id) + '/cancel', {
+                    method: 'PUT'
+                });
+
+                msg.textContent = '';
+
+            } catch (err) {
+                msg.textContent = 'Error: ' + err.message;
+            }
+
+            await loadOrders();
+        });
+
+        (async () => {
+            const profile = await requireRole(['customer', 'seller'], '../login.html');
+
+            if (!profile) return;
+
+            await loadOrders();
+        })();
+    </script>
+
 </body>
 </html>

@@ -3,6 +3,9 @@ import { supabase } from '../config/supabase.js';
 const FIELDS =
   'id, name, description, price, stock, image_url, is_active, category_id, seller_id, categories(name)';
 
+const PUBLIC_FIELDS =
+  `${FIELDS}, seller:profiles!products_seller_id_fkey(whatsapp_number)`;
+
 function validate(body) {
   const name = (body.name || '').trim();
   const price = Number(body.price);
@@ -13,14 +16,55 @@ function validate(body) {
   return null;
 }
 
-// PUBLIC: list active products (optional ?search= and ?category=)
+// Allowed sort options for the product list (whitelist: never trust raw input)
+const SORTS = {
+  newest:     { column: 'created_at', ascending: false },
+  price_asc:  { column: 'price',      ascending: true  },
+  price_desc: { column: 'price',      ascending: false },
+  name_asc:   { column: 'name',       ascending: true  }
+};
+
+// query values can be strings, repeated keys (arrays) or objects: only accept a plain string
+function asString(value) {
+  return typeof value === 'string' ? value.trim() : '';
+}
+
+// returns a number >= 0, or null when the value is missing or invalid
+function parsePrice(value) {
+  const text = asString(value);
+  if (text === '') return null;
+  const n = Number(text);
+  return Number.isFinite(n) && n >= 0 ? n : null;
+}
+
+// PUBLIC: list active products
+// optional: ?search= &category= &min_price= &max_price= &sort=newest|price_asc|price_desc|name_asc
 export async function listProducts(req, res) {
-  const { search, category } = req.query;
-  let q = supabase.from('products').select(FIELDS)
+  const search = asString(req.query.search).slice(0, 100);
+  const category = asString(req.query.category);
+  const sort = asString(req.query.sort);
+
+  if (category && !/^\d{1,9}$/.test(category)) {
+    return res.status(400).json({ message: 'Invalid category' });
+  }
+
+  let minPrice = parsePrice(req.query.min_price);
+  let maxPrice = parsePrice(req.query.max_price);
+  if (minPrice !== null && maxPrice !== null && minPrice > maxPrice) {
+    [minPrice, maxPrice] = [maxPrice, minPrice];   // user typed them the wrong way round
+  }
+
+  // Object.hasOwn: names like "constructor" or "__proto__" must NOT count as a sort option
+  const order = Object.hasOwn(SORTS, sort) ? SORTS[sort] : SORTS.newest;
+let q = supabase.from('products').select(PUBLIC_FIELDS)
     .eq('is_active', true)
-    .order('created_at', { ascending: false });
-  if (category) q = q.eq('category_id', category);
-  if (search) q = q.ilike('name', `%${search}%`);
+    .order(order.column, { ascending: order.ascending });
+  if (order.column !== 'created_at') q = q.order('created_at', { ascending: false });
+
+  if (category) q = q.eq('category_id', Number(category));
+  if (search) q = q.ilike('name', `%${search.replace(/[\\%_]/g, '\\$&')}%`);   // % and _ match literally
+  if (minPrice !== null) q = q.gte('price', minPrice);
+  if (maxPrice !== null) q = q.lte('price', maxPrice);
 
   const { data, error } = await q;
   if (error) return res.status(500).json({ message: error.message });
@@ -29,7 +73,7 @@ export async function listProducts(req, res) {
 
 // PUBLIC: one product
 export async function getProduct(req, res) {
-  const { data, error } = await supabase.from('products').select(FIELDS)
+  const { data, error } = await supabase.from('products').select(PUBLIC_FIELDS)
     .eq('id', req.params.id).eq('is_active', true).single();
   if (error || !data) return res.status(404).json({ message: 'Product not found' });
   res.json(data);
@@ -69,6 +113,10 @@ export async function createProduct(req, res) {
 
 // helper: load a product and make sure the user may change it
 async function loadOwned(req, res) {
+  if (req.user.role === 'seller' && !req.user.is_approved) {
+    res.status(403).json({ message: 'Your seller account is not approved' });
+    return null;
+  }
   const { data: product, error } = await supabase.from('products')
     .select('id, seller_id').eq('id', req.params.id).single();
   if (error || !product) {

@@ -1,76 +1,276 @@
+
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Login - Shopsphere</title>
-  <link rel="stylesheet" href="../css/style.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Login | ShopSphere</title>
+
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/auth.css">
+    <link rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 </head>
-<body>
-  <header class="navbar">
-    <h1>Shopsphere</h1>
-    <nav>
-      <a href="../index.html">Home</a>
-      <a href="signup.html">Sign up</a>
-    </nav>
-  </header>
 
-  <main class="auth-card">
-    <h2>Log in</h2>
-    <form id="login-form">
-      <label>Email</label>
-      <input type="email" id="email" required>
+<body class="auth-page-body">
 
-      <label>Password</label>
-      <input type="password" id="password" required>
+    <main class="auth-layout">
 
-      <button type="submit">Log in</button>
-    </form>
-    <p id="msg"></p>
-    <p>No account? <a href="signup.html">Sign up</a></p>
-  </main>
+        <!-- LEFT VISUAL SECTION -->
+        <section class="auth-visual">
 
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="../js/config.js"></script>
-  <script src="../js/supabaseClient.js"></script>
-  <script src="../js/auth.js"></script>
-  <script>
-    setupNavbar({
-      login: 'login.html',
-      signup: 'signup.html',
-      cart: 'customer/cart.html',
-      orders: '#',
-      dashboard: '../index.html',
-      logout: 'login.html'
-    });
-    const ROLE_HOME = {
-      customer: '../index.html',
-      seller: 'seller/dashboard.html',
-      admin: 'admin/dashboard.html'
-    };
+            <div class="visual-top">
+                <a href="../index.html" class="brand-logo">
+                    <span class="brand-icon">
+                        <i class="fa-solid fa-bag-shopping"></i>
+                    </span>
+                    Shop<span>Sphere</span>
+                </a>
 
-    document.getElementById('login-form').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const msg = document.getElementById('msg');
-      msg.textContent = 'Logging in...';
+                <span class="visual-tag">YOUR WORLD. YOUR MARKET.</span>
+            </div>
 
-      const email = document.getElementById('email').value.trim();
-      const password = document.getElementById('password').value;
+            <div class="visual-content">
+                <div class="visual-orbit orbit-one"></div>
+                <div class="visual-orbit orbit-two"></div>
 
-      const { error } = await supabaseClient.auth.signInWithPassword({ email, password });
-      if (error) { msg.textContent = 'Error: ' + error.message; return; }
+                <div class="visual-main-icon">
+                    <i class="fa-solid fa-store"></i>
+                </div>
 
-      const profile = await getProfile();
-      if (!profile) { msg.textContent = 'Profile not found. Contact the admin.'; return; }
+                <div class="floating-card floating-card-one">
+                    <i class="fa-solid fa-shield-halved"></i>
+                    <div>
+                        <strong>Secure Access</strong>
+                        <small>Your account matters</small>
+                    </div>
+                </div>
 
-      if (profile.role === 'seller' && !profile.is_approved) {
-        await supabaseClient.auth.signOut();
-        msg.textContent = 'Your seller account is waiting for admin approval.';
-        return;
-      }
+                <div class="floating-card floating-card-two">
+                    <i class="fa-solid fa-users"></i>
+                    <div>
+                        <strong>One Platform</strong>
+                        <small>Customers and sellers</small>
+                    </div>
+                </div>
 
-      window.location.href = ROLE_HOME[profile.role];
-    });
-  </script>
+                <h1>Everything you need, all in one place.</h1>
+
+                <p>
+                    Welcome to ShopSphere. Sign in to access your account
+                    and continue where you left off.
+                </p>
+            </div>
+
+            <div class="visual-footer">
+                <span>© 2026 ShopSphere</span>
+                <span>Everything you want</span>
+            </div>
+
+        </section>
+
+        <!-- RIGHT FORM SECTION -->
+        <section class="auth-form-section">
+
+            <div class="mobile-brand">
+                <a href="../index.html" class="brand-logo">
+                    <span class="brand-icon">
+                        <i class="fa-solid fa-bag-shopping"></i>
+                    </span>
+                    Shopsphere
+                </a>
+            </div>
+
+            <div class="auth-form-wrapper">
+
+                <div class="auth-heading">
+                    <span class="form-eyebrow">WELCOME BACK</span>
+                    <h2>Sign in to your account</h2>
+                    <p>Enter your credentials to continue.</p>
+                </div>
+
+                <form id="login-form">
+
+                    <div class="form-group">
+                        <label for="email">Email Address</label>
+
+                        <div class="input-wrapper">
+                            <i class="fa-regular fa-envelope"></i>
+                            <input
+                                type="email"
+                                id="email"
+                                placeholder="name@example.com"
+                                autocomplete="email"
+                                required>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <div class="label-row">
+                            <label for="password">Password</label>
+                            
+                        </div>
+
+                        <div class="input-wrapper">
+                            <i class="fa-solid fa-lock"></i>
+                            
+                            <input
+                                type="password"
+                                id="password"
+                                placeholder="Enter your password"
+                                autocomplete="current-password"
+                                required>
+                            <button type="button"
+                                class="toggle-password"
+                                id="toggle-password"
+                                aria-label="Show password">
+                                <i class="fa-regular fa-eye"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="auth-submit">
+                        <span>Log In</span>
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+<div class="forgot-password">
+    <a href="forgot-password.html">Forgot Password?</a>
+</div>
+                </form>
+
+                <p id="msg" class="auth-message" aria-live="polite"></p>
+
+                <div class="auth-security">
+                    <i class="fa-solid fa-shield-halved"></i>
+                    Your account information is securely handled.
+                </div>
+
+                <div class="auth-bottom">
+                    <p>
+                        Don't have an account?
+                        <a href="signup.html">Create an account</a>
+                    </p>
+
+                    <a href="../index.html" class="back-home">
+                        <i class="fa-solid fa-arrow-left"></i>
+                        Back to Home
+                    </a>
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="../js/config.js"></script>
+    <script src="../js/supabaseClient.js"></script>
+    <script src="../js/auth.js"></script>
+
+    <script>
+        setupNavbar({
+            login: 'login.html',
+            signup: 'signup.html',
+            cart: 'customer/cart.html',
+            orders: '#',
+            dashboard: '../index.html',
+            logout: 'login.html'
+        });
+
+        const ROLE_HOME = {
+            customer: '../index.html',
+            seller: 'seller/dashboard.html',
+            admin: 'admin/dashboard.html'
+        };
+
+        // Show / Hide Password
+        const passwordInput = document.getElementById('password');
+        const togglePassword = document.getElementById('toggle-password');
+
+        togglePassword.addEventListener('click', () => {
+            const isHidden = passwordInput.type === 'password';
+
+            passwordInput.type = isHidden ? 'text' : 'password';
+
+            togglePassword.innerHTML = isHidden
+                ? '<i class="fa-regular fa-eye-slash"></i>'
+                : '<i class="fa-regular fa-eye"></i>';
+
+            togglePassword.setAttribute(
+                'aria-label',
+                isHidden ? 'Hide password' : 'Show password'
+            );
+        });
+
+        // Existing Supabase Login
+        document.getElementById('login-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const msg = document.getElementById('msg');
+            const submitBtn = document.querySelector('.auth-submit');
+
+            msg.textContent = 'Logging in...';
+            msg.className = 'auth-message loading';
+
+            submitBtn.disabled = true;
+
+            const email = document.getElementById('email').value.trim();
+            const password = passwordInput.value;
+
+            try {
+                const { error } = await supabaseClient.auth.signInWithPassword({
+                    email,
+                    password
+                });
+
+                if (error) {
+                    msg.textContent = 'Error: ' + error.message;
+                    msg.className = 'auth-message error';
+                    return;
+                }
+
+                const profile = await getProfile();
+
+                if (!profile) {
+                    msg.textContent = 'Profile not found. Contact the admin.';
+                    msg.className = 'auth-message error';
+                    return;
+                }
+
+                if (profile.role === 'seller' && !profile.is_approved) {
+                    await supabaseClient.auth.signOut();
+
+                    msg.textContent =
+                        'Your seller account is waiting for admin approval.';
+
+                    msg.className = 'auth-message error';
+                    return;
+                }
+
+                const destination = ROLE_HOME[profile.role];
+
+                if (!destination) {
+                    await supabaseClient.auth.signOut();
+
+                    msg.textContent = 'Invalid account role. Contact the admin.';
+                    msg.className = 'auth-message error';
+                    return;
+                }
+
+                window.location.href = destination;
+
+            } catch (error) {
+                msg.textContent = 'Something went wrong. Please try again.';
+                msg.className = 'auth-message error';
+                console.error(error);
+
+            } finally {
+                submitBtn.disabled = false;
+            }
+        });
+    </script>
+
 </body>
 </html>

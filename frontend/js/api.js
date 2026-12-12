@@ -23,5 +23,5 @@ function escapeHtml(value) {
 }
 
 function formatPrice(n) {
-  return '$' + Number(n).toFixed(2);
+  return 'Rs.' + Number(n).toFixed(2);
 }

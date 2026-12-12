@@ -1,72 +1,163 @@
+
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Manage Orders - Shopsphere</title>
   <link rel="stylesheet" href="../../css/style.css">
 </head>
-<body>
-  <header class="navbar">
-    <h1>Shopsphere - Admin</h1>
-    <nav>
-      <a href="dashboard.html">Dashboard</a>
-      <a href="users.html">Users</a>
-      <a href="sellers.html">Sellers</a>
-      <a href="products.html">Products</a>
-      <a href="orders.html">Orders</a>
-      <a href="#" id="logout-link">Logout</a>
-    </nav>
-  </header>
 
-  <main class="container">
-    <h2>Orders</h2>
-    <div class="table-wrap">
-      <table>
-        <thead><tr><th>Order</th><th>Customer</th><th>Items</th><th>Total</th><th>Status</th><th>Payment</th><th>Shipping address</th><th>Phone</th></tr></thead>
-        <tbody id="rows"><tr><td colspan="8">Loading...</td></tr></tbody>
-      </table>
+<body class="seller-layout">
+
+  <aside class="seller-sidebar">
+
+    <div class="sidebar-brand">
+      <h1>Shop<span>Sphere</span></h1>
+      <p>ADMIN PANEL</p>
     </div>
-  </main>
 
-  <footer class="footer">&copy; 2026 Shopsphere</footer>
+    <div class="sidebar-section">
+
+      <div class="sidebar-heading">MAIN MENU</div>
+
+      <nav class="sidebar-nav">
+
+        <a href="../../index.html">
+          <span class="sidebar-icon">⌂</span>
+          Home
+        </a>
+
+        <a href="dashboard.html">
+          <span class="sidebar-icon">▦</span>
+          Dashboard
+        </a>
+
+        <a href="users.html">
+          <span class="sidebar-icon">♙</span>
+          Users
+        </a>
+
+        <a href="sellers.html">
+          <span class="sidebar-icon">♧</span>
+          Sellers
+        </a>
+
+        <a href="products.html">
+          <span class="sidebar-icon">▣</span>
+          Products
+        </a>
+
+        <a href="orders.html" class="active">
+          <span class="sidebar-icon">▤</span>
+          Orders
+        </a>
+
+      </nav>
+
+    </div>
+
+    <div class="sidebar-bottom">
+      <p id="sidebar-user" class="sidebar-heading">Admin</p>
+
+      <a href="#" id="logout-link" class="logout-item">
+        <span class="sidebar-icon">⇥</span>
+        Logout
+      </a>
+    </div>
+
+  </aside>
+
+  <div class="seller-main">
+
+    <header class="seller-topbar">
+      <h2>Manage Orders</h2>
+    </header>
+
+    <main class="seller-content">
+
+      <h2>Orders</h2>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Order</th>
+              <th>Customer</th>
+              <th>Items</th>
+              <th>Total</th>
+              <th>Status</th>
+              <th>Payment</th>
+              <th>Shipping address</th>
+              <th>Phone</th>
+            </tr>
+          </thead>
+
+          <tbody id="rows">
+            <tr>
+              <td colspan="8">Loading...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+    </main>
+
+    <footer class="footer">
+      &copy; 2026 Shopsphere
+    </footer>
+
+  </div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="../../js/config.js"></script>
   <script src="../../js/supabaseClient.js"></script>
   <script src="../../js/api.js"></script>
   <script src="../../js/auth.js"></script>
+
   <script>
-    setupNavbar({
-      login: '../login.html',
-      signup: '../signup.html',
-      cart: '../customer/cart.html',
-      orders: '#',
-      dashboard: 'dashboard.html',
-      logout: '../login.html'
-    });
+    setupNavbar();
+
     function statusBadge(status) {
       const value = String(status || 'unknown').toLowerCase();
       let className = 'badge-warn';
-      if (value === 'delivered' || value === 'paid') className = 'badge-success';
-      if (value === 'cancelled') className = 'badge-danger';
-      return '<span class="badge ' + className + '">' + escapeHtml(value) + '</span>';
+
+      if (value === 'delivered' || value === 'paid')
+        className = 'badge-success';
+
+      if (value === 'cancelled')
+        className = 'badge-danger';
+
+      return '<span class="badge ' + className + '">' +
+        escapeHtml(value) + '</span>';
     }
 
     (async () => {
+
       const profile = await requireRole(['admin'], '../login.html');
       if (!profile) return;
+
+      document.getElementById('sidebar-user').textContent =
+        profile.full_name || profile.email;
+
       try {
+
         const orders = await apiFetch('/admin/orders');
+
         if (!orders.length) {
           document.getElementById('rows').innerHTML =
             '<tr><td colspan="8">No orders found.</td></tr>';
           return;
         }
+
         document.getElementById('rows').innerHTML = orders.map(order => {
+
           const items = (order.items || []).map(item =>
-            escapeHtml(item.productName) + ' x ' + escapeHtml(item.quantity)
+            escapeHtml(item.productName) + ' x ' +
+            escapeHtml(item.quantity)
           ).join('<br>');
+
           return `
             <tr>
               <td>${escapeHtml(order.id)}</td>
@@ -78,12 +169,19 @@
               <td>${escapeHtml(order.shippingAddress || '-')}</td>
               <td>${escapeHtml(order.phone || '-')}</td>
             </tr>`;
+
         }).join('');
+
       } catch (err) {
+
         document.getElementById('rows').innerHTML =
-          '<tr><td colspan="8">Error: ' + escapeHtml(err.message) + '</td></tr>';
+          '<tr><td colspan="8">Error: ' +
+          escapeHtml(err.message) + '</td></tr>';
+
       }
+
     })();
   </script>
+
 </body>
 </html>

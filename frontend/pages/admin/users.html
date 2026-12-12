@@ -1,101 +1,206 @@
+
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Manage Users - Shopsphere</title>
   <link rel="stylesheet" href="../../css/style.css">
 </head>
-<body>
-  <header class="navbar">
-    <h1>Shopsphere - Admin</h1>
-    <nav>
-      <a href="dashboard.html">Dashboard</a>
-      <a href="users.html">Users</a>
-      <a href="sellers.html">Sellers</a>
-      <a href="products.html">Products</a>
-      <a href="orders.html">Orders</a>
-      <a href="#" id="logout-link">Logout</a>
-    </nav>
-  </header>
 
-  <main class="container">
-    <h2>Users</h2>
-    <div class="table-wrap">
-      <table>
-        <thead>
-          <tr><th>Name</th><th>Email</th><th>Role</th><th>Seller status</th><th>Action</th></tr>
-        </thead>
-        <tbody id="rows"><tr><td colspan="5">Loading...</td></tr></tbody>
-      </table>
+<body class="seller-layout">
+
+  <aside class="seller-sidebar">
+
+    <div class="sidebar-brand">
+      <h1>Shop<span>Sphere</span></h1>
+      <p>ADMIN PANEL</p>
     </div>
-  </main>
 
-  <footer class="footer">&copy; 2026 Shopsphere</footer>
+    <div class="sidebar-section">
+
+      <div class="sidebar-heading">MAIN MENU</div>
+
+      <nav class="sidebar-nav">
+
+        <a href="../../index.html">
+          <span class="sidebar-icon">⌂</span>
+          Home
+        </a>
+
+        <a href="dashboard.html">
+          <span class="sidebar-icon">▦</span>
+          Dashboard
+        </a>
+
+        <a href="users.html" class="active">
+          <span class="sidebar-icon">♙</span>
+          Users
+        </a>
+
+        <a href="sellers.html">
+          <span class="sidebar-icon">♧</span>
+          Sellers
+        </a>
+
+        <a href="products.html">
+          <span class="sidebar-icon">▣</span>
+          Products
+        </a>
+
+        <a href="orders.html">
+          <span class="sidebar-icon">▤</span>
+          Orders
+        </a>
+
+      </nav>
+
+    </div>
+
+    <div class="sidebar-bottom">
+      <p id="sidebar-user" class="sidebar-heading">Admin</p>
+
+      <a href="#" id="logout-link" class="logout-item">
+        <span class="sidebar-icon">⇥</span>
+        Logout
+      </a>
+    </div>
+
+  </aside>
+
+  <div class="seller-main">
+
+    <header class="seller-topbar">
+      <h2>Manage Users</h2>
+    </header>
+
+    <main class="seller-content">
+
+      <h2>Users</h2>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th>Email</th>
+              <th>Role</th>
+              <th>Seller status</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+
+          <tbody id="rows">
+            <tr>
+              <td colspan="5">Loading...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+    </main>
+
+    <footer class="footer">
+      &copy; 2026 Shopsphere
+    </footer>
+
+  </div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="../../js/config.js"></script>
   <script src="../../js/supabaseClient.js"></script>
   <script src="../../js/api.js"></script>
   <script src="../../js/auth.js"></script>
+
   <script>
-    setupNavbar({
-      login: '../login.html',
-      signup: '../signup.html',
-      cart: '../customer/cart.html',
-      orders: '#',
-      dashboard: 'dashboard.html',
-      logout: '../login.html'
-    });
+    setupNavbar();
+
     let currentProfile = null;
 
     async function loadUsers() {
       try {
+
         const users = await apiFetch('/admin/users');
+
         document.getElementById('rows').innerHTML = users.map(user => {
+
           const isSelf = currentProfile && user.id === currentProfile.id;
+
           return `
             <tr>
               <td>${escapeHtml(user.full_name || '-')}</td>
               <td>${escapeHtml(user.email || '-')}</td>
               <td>
-                <select data-role-user="${escapeHtml(user.id)}" ${isSelf ? 'disabled' : ''}>
+                <select
+                  data-role-user="${escapeHtml(user.id)}"
+                  ${isSelf ? 'disabled' : ''}>
                   <option value="customer" ${user.role === 'customer' ? 'selected' : ''}>customer</option>
                   <option value="seller" ${user.role === 'seller' ? 'selected' : ''}>seller</option>
                   <option value="admin" ${user.role === 'admin' ? 'selected' : ''}>admin</option>
                 </select>
               </td>
-              <td>${user.role === 'seller' ? (user.is_approved ? 'Approved' : 'Pending') : '-'}</td>
-              <td><button data-save-role="${escapeHtml(user.id)}" ${isSelf ? 'disabled' : ''}>Save role</button></td>
-            </tr>`;
+              <td>
+                ${user.role === 'seller'
+                  ? (user.is_approved ? 'Approved' : 'Pending')
+                  : '-'}
+              </td>
+              <td>
+                <button
+                  data-save-role="${escapeHtml(user.id)}"
+                  ${isSelf ? 'disabled' : ''}>
+                  Save role
+                </button>
+              </td>
+            </tr>
+          `;
+
         }).join('');
+
       } catch (err) {
+
         document.getElementById('rows').innerHTML =
-          '<tr><td colspan="5">Error: ' + escapeHtml(err.message) + '</td></tr>';
+          '<tr><td colspan="5">Error: ' +
+          escapeHtml(err.message) + '</td></tr>';
+
       }
     }
 
     (async () => {
+
       currentProfile = await requireRole(['admin'], '../login.html');
       if (!currentProfile) return;
+
+      document.getElementById('sidebar-user').textContent =
+        currentProfile.full_name || currentProfile.email;
+
       await loadUsers();
+
     })();
 
     document.getElementById('rows').addEventListener('click', async (e) => {
+
       const id = e.target.dataset.saveRole;
       if (!id) return;
+
       const select = [...document.querySelectorAll('[data-role-user]')]
         .find(el => el.dataset.roleUser === id);
+
       try {
+
         await apiFetch('/admin/users/' + encodeURIComponent(id) + '/role', {
           method: 'PUT',
           body: JSON.stringify({ role: select.value })
         });
+
         await loadUsers();
+
       } catch (err) {
         alert(err.message);
       }
+
     });
   </script>
+
 </body>
 </html>

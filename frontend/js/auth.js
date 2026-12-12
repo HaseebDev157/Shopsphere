@@ -27,38 +27,114 @@ async function logout(redirectPath) {
   window.location.href = redirectPath;
 }
 
-async function setupNavbar(paths) {
-  const nav = document.querySelector('.navbar nav');
-  if (!nav) return;
-
-  const profile = await getProfile();
-  let links = '';
-
-  if (!profile) {
-    links =
-      `<a href="${paths.login}">Login</a>` +
-      `<a href="${paths.signup}">Sign up</a>`;
-  } else if (profile.role === 'customer') {
-    links =
-      `<a href="${paths.cart}">Cart</a>` +
-      `<a href="${paths.orders || '#'}">My orders</a>` +
-      '<a href="#" id="logout-link">Logout</a>';
-  } else if (profile.role === 'seller') {
-    links =
-      `<a href="${paths.dashboard}">Dashboard</a>` +
-      '<a href="#" id="logout-link">Logout</a>';
-  } else if (profile.role === 'admin') {
-    links =
-      `<a href="${paths.dashboard}">Dashboard</a>` +
-      '<a href="#" id="logout-link">Logout</a>';
-  }
-
-  nav.innerHTML = links;
-  const logoutLink = document.getElementById('logout-link');
-  if (logoutLink) {
-    logoutLink.addEventListener('click', (e) => {
-      e.preventDefault();
-      logout(paths.logout);
-    });
-  }
+function navEscape(v) {
+  return String(v == null ? '' : v).replace(/[&<>"']/g, c =>
+    ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }
+
+// The folder that contains index.html, worked out from where this very script was
+// loaded. That way every page builds the same links, however deep the page sits.
+const FRONTEND_ROOT = (() => {
+  const el = document.currentScript ||
+    [...document.scripts].find(s => /js\/auth\.js/.test(s.src));
+  return new URL('../', el.src);
+})();
+
+function pageUrl(path) {
+  return new URL(path, FRONTEND_ROOT).href;
+}
+
+// ONE navbar for the whole site: [label, page] for each kind of visitor
+const NAV_LINKS = {
+  guest: [
+    ['Home', 'index.html'],
+    ['Login', 'pages/login.html'],
+    ['Sign up', 'pages/signup.html']
+  ],
+  customer: [
+    ['Home', 'index.html'],
+    ['Cart', 'pages/customer/cart.html'],
+    ['My orders', 'pages/customer/orders.html']
+  ],
+  seller: [
+    ['Home', 'index.html'],
+    ['Dashboard', 'pages/seller/dashboard.html'],
+    ['My products', 'pages/seller/products.html'],
+    ['Orders', 'pages/seller/orders.html']
+  ],
+  admin: [
+    ['Home', 'index.html'],
+    ['Dashboard', 'pages/admin/dashboard.html'],
+    ['Users', 'pages/admin/users.html'],
+    ['Sellers', 'pages/admin/sellers.html'],
+    ['Products', 'pages/admin/products.html'],
+    ['Orders', 'pages/admin/orders.html']
+  ]
+};
+
+function samePage(urlA, urlB) {
+  const clean = u => new URL(u).pathname.replace(/index\.html$/, '').replace(/\/$/, '');
+  return clean(urlA) === clean(urlB);
+}
+
+// Builds the navbar on every page. The argument is no longer needed (links are
+// worked out automatically) and is kept only so older pages keep working.
+// Returns the logged-in profile (or null) so pages can react to who is logged in.
+async function setupNavbar() {
+  const nav = document.querySelector('.navbar nav');
+
+  // Support the redesigned seller sidebar
+  if (!nav) {
+    const sidebarLogout = document.getElementById('logout-link');
+
+    if (sidebarLogout) {
+      sidebarLogout.addEventListener('click', (e) => {
+        e.preventDefault();
+        logout(pageUrl('index.html'));
+      });
+    }
+
+    return null;
+  }
+
+  // Hide the old links until we know who is logged in (no flash of wrong links)
+  nav.style.visibility = 'hidden';
+
+  let profile = null;
+  try {
+    profile = await getProfile();
+    const kind = profile && NAV_LINKS[profile.role] ? profile.role : 'guest';
+
+    // same brand on every page, and it links home
+    const brand = document.querySelector('.navbar h1');
+    if (brand) brand.innerHTML = `<a href="${pageUrl('index.html')}">Shopsphere</a>`;
+
+    let links = NAV_LINKS[kind].map(([label, page]) => {
+      const href = pageUrl(page);
+      const active = samePage(href, window.location.href) ? ' class="active"' : '';
+      return `<a href="${href}"${active}>${label}</a>`;
+    }).join('');
+
+    if (profile) {
+      const first = (profile.full_name || profile.email || '').trim().split(/\s+/)[0];
+      const roleTag = profile.role === 'customer' ? '' : ` (${profile.role})`;
+      links += `<span class="nav-user">Hi, ${navEscape(first)}${roleTag}</span>`;
+      links += '<a href="#" id="logout-link">Logout</a>';
+    }
+
+    nav.innerHTML = links;
+    const logoutLink = document.getElementById('logout-link');
+    if (logoutLink) {
+      logoutLink.addEventListener('click', (e) => {
+        e.preventDefault();
+        logout(pageUrl('index.html'));
+      });
+    }
+  } catch (err) {
+    console.error('Navbar error:', err);
+  } finally {
+    nav.style.visibility = 'visible';
+  }
+  return profile;
+}
+

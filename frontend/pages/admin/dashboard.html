@@ -1,73 +1,163 @@
+
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Admin Dashboard - Shopsphere</title>
   <link rel="stylesheet" href="../../css/style.css">
 </head>
-<body>
-  <header class="navbar">
-    <h1>Shopsphere - Admin</h1>
-    <nav>
-      <a href="dashboard.html">Dashboard</a>
-      <a href="users.html">Users</a>
-      <a href="sellers.html">Sellers</a>
-      <a href="products.html">Products</a>
-      <a href="orders.html">Orders</a>
-      <a href="#" id="logout-link">Logout</a>
-    </nav>
-  </header>
 
-  <main class="container">
-    <h2 id="welcome">Loading...</h2>
+<body class="seller-layout">
 
-    <div class="stats">
-      <div class="stat-card"><div class="label">Users</div><div class="value">0</div></div>
-      <div class="stat-card"><div class="label">Sellers awaiting approval</div><div class="value">0</div></div>
-      <div class="stat-card"><div class="label">Orders</div><div class="value">0</div></div>
+  <aside class="seller-sidebar">
+
+    <div class="sidebar-brand">
+      <h1>Shop<span>Sphere</span></h1>
+      <p>ADMIN PANEL</p>
     </div>
 
-    <h2>Quick links</h2>
-    <div class="quick-links">
-      <a href="users.html">Manage users</a>
-      <a href="sellers.html">Approve sellers</a>
-      <a href="products.html">Manage products</a>
-      <a href="orders.html">View orders</a>
-    </div>
-  </main>
+    <div class="sidebar-section">
 
-  <footer class="footer">&copy; 2026 Shopsphere</footer>
+      <div class="sidebar-heading">MAIN MENU</div>
+
+      <nav class="sidebar-nav">
+        <a href="../../index.html">
+          <span class="sidebar-icon">⌂</span>
+          Home
+        </a>
+
+        <a href="dashboard.html" class="active">
+          <span class="sidebar-icon">▦</span>
+          Dashboard
+        </a>
+
+        <a href="users.html">
+          <span class="sidebar-icon">♙</span>
+          Users
+        </a>
+
+        <a href="sellers.html">
+          <span class="sidebar-icon">♧</span>
+          Sellers
+        </a>
+
+        <a href="products.html">
+          <span class="sidebar-icon">▣</span>
+          Products
+        </a>
+
+        <a href="orders.html">
+          <span class="sidebar-icon">▤</span>
+          Orders
+        </a>
+      </nav>
+
+    </div>
+
+    <div class="sidebar-bottom">
+      <p id="sidebar-user" class="sidebar-heading">Admin</p>
+
+      <a href="#" id="logout-link" class="logout-item">
+        <span class="sidebar-icon">⇥</span>
+        Logout
+      </a>
+    </div>
+
+  </aside>
+
+  <div class="seller-main">
+
+    <header class="seller-topbar">
+      <h2>Admin Dashboard</h2>
+    </header>
+
+    <main class="seller-content">
+
+      <div class="seller-welcome">
+        <h2 id="welcome">Loading...</h2>
+        <p>Here's an overview of your ShopSphere platform.</p>
+      </div>
+
+      <div class="stats">
+
+        <div class="stat-card">
+          <div class="label">Users</div>
+          <div class="value">0</div>
+        </div>
+
+        <div class="stat-card">
+          <div class="label">Sellers awaiting approval</div>
+          <div class="value">0</div>
+        </div>
+
+        <div class="stat-card">
+          <div class="label">Orders</div>
+          <div class="value">0</div>
+        </div>
+
+      </div>
+
+      <div class="panel">
+        <h2>Manage and view</h2>
+
+        <div class="quick-links">
+          <a href="users.html">Manage users</a>
+          <a href="sellers.html">Approve sellers</a>
+          <a href="products.html">Manage products</a>
+          <a href="orders.html">View orders</a>
+        </div>
+      </div>
+
+    </main>
+
+    <footer class="footer">
+      &copy; 2026 Shopsphere
+    </footer>
+
+  </div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="../../js/config.js"></script>
   <script src="../../js/supabaseClient.js"></script>
   <script src="../../js/api.js"></script>
   <script src="../../js/auth.js"></script>
+
   <script>
-    setupNavbar({
-      login: '../login.html',
-      signup: '../signup.html',
-      cart: '../customer/cart.html',
-      orders: '#',
-      dashboard: 'dashboard.html',
-      logout: '../login.html'
-    });
+    setupNavbar();
+
     (async () => {
+
       const profile = await requireRole(['admin'], '../login.html');
       if (!profile) return;
-      document.getElementById('welcome').textContent = 'Welcome, ' + (profile.full_name || profile.email);
+
+      document.getElementById('welcome').textContent =
+        'Welcome, ' + (profile.full_name || profile.email);
+
+      document.getElementById('sidebar-user').textContent =
+        profile.full_name || profile.email;
+
       try {
+
         const stats = await apiFetch('/admin/stats');
+
         const cards = document.querySelectorAll('.stat-card .value');
+
         cards[0].textContent = stats.userCount;
         cards[1].textContent = stats.sellerPendingCount;
         cards[2].textContent = stats.orderCount;
+
       } catch (err) {
+
         document.getElementById('welcome').textContent =
-          'Welcome, ' + (profile.full_name || profile.email) + ' (' + err.message + ')';
+          'Welcome, ' + (profile.full_name || profile.email) +
+          ' (' + err.message + ')';
+
       }
+
     })();
   </script>
+
 </body>
 </html>

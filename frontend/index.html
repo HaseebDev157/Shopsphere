@@ -1,59 +1,160 @@
+
 <!DOCTYPE html>
 <html lang="en">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Shopsphere</title>
+    <link rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <title>ShopSphere - Online Marketplace</title>
+
     <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/customer.css">
 </head>
 
-<body>
+<body class="customer-page">
+
+    <!-- Navigation -->
     <header class="navbar">
-        <h1>Shopsphere</h1>
+        <h1>Shop<span>Sphere</span></h1>
         <nav>
-            <a href="index.html">Home</a>
-            <a href="pages/customer/cart.html">Cart</a>
             <a href="pages/login.html">Login</a>
             <a href="pages/signup.html">Sign up</a>
-
         </nav>
     </header>
 
-    <section class="hero">
-        <h2>Find what you want</h2>
-        <p>Shop products from trusted sellers, all in one place.</p>
+    <!-- Hero Section -->
+    <section class="hero customer-hero">
+        <div class="hero-content">
+            <p class="hero-eyebrow">WELCOME TO SHOPSPHERE</p>
+
+            <h2>Discover Products.<br>
+                Shop with Confidence.</h2>
+
+            <p>
+                Explore products from trusted sellers, compare prices,
+                and find everything you need in one place.
+            </p>
+
+            <div class="hero-actions">
+                <a href="#shop" class="btn-hero">Explore Products</a>
+
+                <a href="pages/signup.html"
+                   class="btn-hero btn-hero-outline"
+                   id="sell-btn">
+                    Become a Seller
+                </a>
+            </div>
+
+            <ul class="hero-badges">
+                <li>✓ Trusted Sellers</li>
+                <li>✓ Multiple Categories</li>
+                <li>✓ Cash on Delivery</li>
+            </ul>
+        </div>
+
+        <div class="hero-decoration">
+            <div class="hero-shopping-icon">🛍️</div>
+            <div class="hero-floating-card">
+                <span>✦</span>
+                <div>
+                    <strong>Happy Shopping</strong>
+                    <small>Everything in one place</small>
+                </div>
+            </div>
+        </div>
     </section>
 
-    <main class="container">
-        <div class="toolbar">
-            <input type="text" id="search" placeholder="Search products...">
-            <select id="category">
-                <option value="">All categories</option>
-            </select>
+    <!-- Products Section -->
+    <main class="container customer-shop" id="shop">
+
+        <div class="shop-heading">
+            <div>
+                <p class="eyebrow">OUR COLLECTION</p>
+                <h2>Explore Products</h2>
+                <p>Find something you'll love.</p>
+            </div>
+            <span id="result-count" class="result-count muted"></span>
         </div>
-        <div id="product-grid" class="grid">Loading...</div>
+
+        <!-- Search and Filters -->
+        <div class="shop-filters">
+
+            <div class="toolbar">
+                <input type="text" id="search"
+                    placeholder="Search for products...">
+
+                <select id="category">
+                    <option value="">All categories</option>
+                </select>
+
+                <select id="sort">
+                    <option value="newest">Newest first</option>
+                    <option value="price_asc">Price: low to high</option>
+                    <option value="price_desc">Price: high to low</option>
+                    <option value="name_asc">Name: A to Z</option>
+                </select>
+            </div>
+
+            <div class="toolbar toolbar-price">
+                <input type="number" id="min-price"
+                    min="0" step="any" placeholder="Minimum price">
+
+                <input type="number" id="max-price"
+                    min="0" step="any" placeholder="Maximum price">
+
+                <button type="button" id="clear-filters" class="btn-clear">
+                    Clear Filters
+                </button>
+            </div>
+
+        </div>
+
+        <!-- Product Grid -->
+        <div id="product-grid" class="grid customer-product-grid">
+            Loading...
+        </div>
+
     </main>
 
-    <footer class="footer">&copy; 2026 Shopsphere</footer>
+    <!-- Footer -->
+    <footer class="footer">
+        <h3>Shop<span>Sphere</span></h3>
+        <p>Your marketplace for convenient online shopping.</p>
+        <p>&copy; 2026 ShopSphere. All rights reserved.</p>
+    </footer>
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="js/config.js"></script>
     <script src="js/supabaseClient.js"></script>
     <script src="js/api.js"></script>
     <script src="js/auth.js"></script>
+
     <script>
         setupNavbar({
+            home: 'index.html',
             login: 'pages/login.html',
             signup: 'pages/signup.html',
             cart: 'pages/customer/cart.html',
-            orders: '#',
-            dashboard: 'index.html',
+            orders: 'pages/customer/orders.html',
+            dashboard: {
+                seller: 'pages/seller/dashboard.html',
+                admin: 'pages/admin/dashboard.html'
+            },
             logout: 'index.html'
+        }).then(profile => {
+            // Logged-in users don't need the Sell on ShopSphere signup button
+            if (profile) document.getElementById('sell-btn').style.display = 'none';
         });
+
         const grid = document.getElementById('product-grid');
         const searchBox = document.getElementById('search');
         const categorySelect = document.getElementById('category');
+        const sortSelect = document.getElementById('sort');
+        const minPriceBox = document.getElementById('min-price');
+        const maxPriceBox = document.getElementById('max-price');
+        const resultCount = document.getElementById('result-count');
 
         async function loadCategories() {
             const cats = await apiFetch('/categories');
@@ -65,33 +166,107 @@
 
         async function loadProducts() {
             const params = new URLSearchParams();
+
             if (searchBox.value.trim()) params.set('search', searchBox.value.trim());
             if (categorySelect.value) params.set('category', categorySelect.value);
+            if (sortSelect.value) params.set('sort', sortSelect.value);
+            if (minPriceBox.value !== '') params.set('min_price', minPriceBox.value);
+            if (maxPriceBox.value !== '') params.set('max_price', maxPriceBox.value);
 
             try {
                 const products = await apiFetch('/products?' + params.toString());
-                if (products.length === 0) { grid.textContent = 'No products found.'; return; }
+
+                resultCount.textContent = products.length +
+                    (products.length === 1 ? ' product' : ' products');
+
+                if (products.length === 0) {
+                    grid.textContent = 'No products found. Try changing your filters.';
+                    return;
+                }
+
                 grid.innerHTML = products.map(p => `
-          <div class="card">
-            <div class="card-img">${p.image_url
-                        ? `<img src="${escapeHtml(p.image_url)}" alt="${escapeHtml(p.name)}">`
-                        : '<span>No image</span>'}</div>
-            <h3><a href="pages/product.html?id=${p.id}">${escapeHtml(p.name)}</a></h3>
-            <p class="muted">${escapeHtml(p.categories ? p.categories.name : 'Uncategorized')}</p>
-            <p class="price">${formatPrice(p.price)}</p>
-            <p class="muted">${p.stock > 0 ? p.stock + ' in stock' : 'Out of stock'}</p>
-          </div>`).join('');
+                    <div class="card">
+                        <div class="card-img">
+                            ${p.image_url
+                                ? `<img src="${escapeHtml(p.image_url)}" alt="${escapeHtml(p.name)}">`
+                                : '<span>No image</span>'}
+                        </div>
+
+                        <h3>
+                            <a href="pages/product.html?id=${p.id}">
+                                ${escapeHtml(p.name)}
+                            </a>
+                        </h3>
+
+                        <p class="muted">
+                            ${escapeHtml(p.categories ? p.categories.name : 'Uncategorized')}
+                        </p>
+
+                        <p class="price">${formatPrice(p.price)}</p>
+
+                        <p class="muted">
+                            ${p.stock > 0 ? p.stock + ' in stock' : 'Out of stock'}
+                        </p>
+<div class="product-order-row">
+
+    <a
+        class="web-order"
+        href="pages/product.html?id=${encodeURIComponent(p.id)}">
+        Order on Web
+    </a>
+
+    ${p.seller?.whatsapp_number ? `
+        <a
+            class="whatsapp-order"
+            href="https://wa.me/${p.seller.whatsapp_number.replace(/\D/g, '')}?text=${encodeURIComponent(
+                `Hello, I want to order ${p.name}. Product link: ${new URL(`pages/product.html?id=${encodeURIComponent(p.id)}`, window.location.href).href}`
+            )}"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Order ${escapeHtml(p.name)} on WhatsApp"
+            title="Order on WhatsApp">
+            <i class="fa-brands fa-whatsapp"></i>
+        </a>
+    ` : ''}
+
+</div>
+                    </div>
+                `).join('');
+
             } catch (err) {
+                resultCount.textContent = '';
                 grid.textContent = 'Error: ' + err.message;
             }
         }
 
         let timer;
-        searchBox.addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(loadProducts, 300); });
+
+        searchBox.addEventListener('input', () => {
+            clearTimeout(timer);
+            timer = setTimeout(loadProducts, 300);
+        });
+
         categorySelect.addEventListener('change', loadProducts);
+        sortSelect.addEventListener('change', loadProducts);
+
+        [minPriceBox, maxPriceBox].forEach(box =>
+            box.addEventListener('input', () => {
+                clearTimeout(timer);
+                timer = setTimeout(loadProducts, 400);
+            })
+        );
+
+        document.getElementById('clear-filters').addEventListener('click', () => {
+            searchBox.value = '';
+            categorySelect.value = '';
+            sortSelect.value = 'newest';
+            minPriceBox.value = '';
+            maxPriceBox.value = '';
+            loadProducts();
+        });
 
         loadCategories().then(loadProducts);
     </script>
-</body>
 
+</body>
 </html>

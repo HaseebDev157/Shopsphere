@@ -1,105 +1,236 @@
+
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>My Cart - Shopsphere</title>
+  <link rel="stylesheet" href="../../css/customer.css">
   <link rel="stylesheet" href="../../css/style.css">
 </head>
-<body>
+
+<body class="customer-page">
+
   <header class="navbar">
-    <h1>Shopsphere</h1>
+    <h1>Shop<span>Sphere</span></h1>
+
     <nav>
       <a href="../../index.html">Home</a>
-      <a href="cart.html">Cart</a>
+      <a href="cart.html" class="active">Cart</a>
+      <a href="orders.html">My Orders</a>
       <a href="#" id="logout-link">Logout</a>
     </nav>
   </header>
 
   <main class="container">
-    <h2>My cart</h2>
+
+    <div style="margin-bottom: 25px;">
+      <p style="color: var(--muted); font-size: 13px;">SHOPPING / CART</p>
+      <h2>My Shopping Cart</h2>
+      <p style="color: var(--muted);">
+        Review your items and complete your order.
+      </p>
+    </div>
+
     <div id="cart-area">Loading...</div>
+
     <p id="msg"></p>
+
   </main>
 
-  <footer class="footer">&copy; 2026 Shopsphere</footer>
+  <footer class="footer">
+    &copy; 2026 Shopsphere
+  </footer>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="../../js/config.js"></script>
   <script src="../../js/supabaseClient.js"></script>
   <script src="../../js/api.js"></script>
   <script src="../../js/auth.js"></script>
+
   <script>
     setupNavbar({
+      home: '../../index.html',
       login: '../login.html',
       signup: '../signup.html',
       cart: 'cart.html',
-      orders: '#',
+      orders: 'orders.html',
       dashboard: '../../index.html',
       logout: '../login.html'
     });
+
     const area = document.getElementById('cart-area');
     const msg = document.getElementById('msg');
 
     async function init() {
       const profile = await requireRole(['customer', 'seller'], '../login.html');
       if (!profile) return;
+
       await loadCart();
     }
 
     async function loadCart() {
       try {
+
         const items = await apiFetch('/cart');
+
         if (items.length === 0) {
-          area.innerHTML = '<p>Your cart is empty. <a href="../../index.html">Browse products</a></p>';
+          area.innerHTML = `
+           <div class="panel empty-cart">
+    <div class="empty-cart-icon">🛒</div>
+              <div style="font-size:55px; margin-bottom:15px;">🛒</div>
+              <h2>Your cart is empty</h2>
+              <p style="color:var(--muted); margin:12px 0 22px;">
+                You haven't added any products to your cart yet.
+              </p>
+              <a href="../../index.html" class="btn">
+                Browse Products
+              </a>
+            </div>
+          `;
           return;
         }
+
         let total = 0;
+
         const rows = items.map(i => {
+
           const p = i.products;
           const sub = Number(p.price) * i.quantity;
+
           total += sub;
+
           return `
             <tr>
-              <td>${escapeHtml(p.name)}</td>
+              <td>
+                <strong>${escapeHtml(p.name)}</strong>
+              </td>
+
               <td>${formatPrice(p.price)}</td>
-              <td><input type="number" class="qty-input" data-id="${i.id}"
-                         value="${i.quantity}" min="1" max="${p.stock}"></td>
-              <td>${formatPrice(sub)}</td>
-              <td><button class="danger" data-remove="${i.id}">Remove</button></td>
-            </tr>`;
+
+              <td>
+                <input
+                  type="number"
+                  class="qty-input"
+                  data-id="${i.id}"
+                  value="${i.quantity}"
+                  min="1"
+                  max="${p.stock}"
+                  style="width:75px;">
+              </td>
+
+              <td>
+                <strong>${formatPrice(sub)}</strong>
+              </td>
+
+              <td>
+                <button class="danger" data-remove="${i.id}">
+                  Remove
+                </button>
+              </td>
+            </tr>
+          `;
+
         }).join('');
 
         area.innerHTML = `
-          <div class="table-wrap">
-            <table>
-              <thead><tr><th>Product</th><th>Price</th><th>Quantity</th><th>Subtotal</th><th></th></tr></thead>
-              <tbody>${rows}</tbody>
-            </table>
-          </div>
-          <div class="cart-total">
-            <span>Total: <strong>${formatPrice(total)}</strong></span>
-          </div>
-          <form id="checkout-form" class="panel">
-            <h3>Checkout (cash on delivery)</h3>
-            <label>Shipping address</label>
-            <textarea id="address" rows="2" maxlength="300" required></textarea>
-            <label>Phone</label>
-            <input type="tel" id="phone" maxlength="20" required>
-            <button type="submit" id="checkout-btn">Place order</button>
-          </form>`;
 
-        document.getElementById('checkout-form').addEventListener('submit', placeOrder);
+          <div class="panel">
+
+            <h3 style="margin-bottom:20px;">Cart Items (${items.length})</h3>
+
+            <div class="table-wrap">
+              <table>
+
+                <thead>
+                  <tr>
+                    <th>Product</th>
+                    <th>Price</th>
+                    <th>Quantity</th>
+                    <th>Subtotal</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+
+                <tbody>
+                  ${rows}
+                </tbody>
+
+              </table>
+            </div>
+
+            <div class="cart-total">
+              <span>
+                Total:
+                <strong>${formatPrice(total)}</strong>
+              </span>
+            </div>
+
+          </div>
+
+          <form id="checkout-form" class="panel" style="margin-top:25px;">
+
+            <h3>Checkout</h3>
+
+            <p style="color:var(--muted); margin:8px 0 20px;">
+              Enter your delivery details to place your order.
+            </p>
+
+            <div style="margin-bottom:18px;">
+              <label for="address">Shipping Address</label>
+              <textarea
+                id="address"
+                rows="3"
+                maxlength="300"
+                placeholder="Enter your complete delivery address"
+                required></textarea>
+            </div>
+
+            <div style="margin-bottom:20px;">
+              <label for="phone">Phone Number</label>
+              <input
+                type="tel"
+                id="phone"
+                maxlength="20"
+                placeholder="Enter your phone number"
+                required>
+            </div>
+
+            <div style="margin-bottom:20px;">
+              <p><strong>Payment Method</strong></p>
+              <p style="color:var(--muted);">
+                Cash on Delivery
+              </p>
+            </div>
+
+            <button type="submit" id="checkout-btn">
+              Place Order
+            </button>
+
+          </form>
+
+        `;
+
+        document.getElementById('checkout-form')
+          .addEventListener('submit', placeOrder);
+
       } catch (err) {
+
         area.textContent = 'Error: ' + err.message;
+
       }
     }
 
     async function placeOrder(e) {
+
       e.preventDefault();
+
       const btn = document.getElementById('checkout-btn');
       btn.disabled = true;
+
       try {
+
         await apiFetch('/orders', {
           method: 'POST',
           body: JSON.stringify({
@@ -107,40 +238,65 @@
             phone: document.getElementById('phone').value
           })
         });
+
         window.location.href = 'orders.html';
+
       } catch (err) {
+
         msg.textContent = 'Error: ' + err.message;
         btn.disabled = false;
+
       }
     }
 
     area.addEventListener('change', async (e) => {
+
       if (!e.target.classList.contains('qty-input')) return;
+
       try {
+
         await apiFetch('/cart/' + e.target.dataset.id, {
           method: 'PUT',
           body: JSON.stringify({ quantity: e.target.value })
         });
+
         msg.textContent = '';
+
       } catch (err) {
+
         msg.textContent = 'Error: ' + err.message;
+
       }
+
       await loadCart();
+
     });
 
     area.addEventListener('click', async (e) => {
+
       const id = e.target.dataset.remove;
       if (!id) return;
+
       try {
-        await apiFetch('/cart/' + id, { method: 'DELETE' });
+
+        await apiFetch('/cart/' + id, {
+          method: 'DELETE'
+        });
+
         msg.textContent = '';
+
       } catch (err) {
+
         msg.textContent = 'Error: ' + err.message;
+
       }
+
       await loadCart();
+
     });
 
     init();
   </script>
+
 </body>
 </html>

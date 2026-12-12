@@ -1,92 +1,168 @@
+
 <!DOCTYPE html>
 <html lang="en">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>My Products - Shopsphere</title>
+    <title>My Products - ShopSphere</title>
     <link rel="stylesheet" href="../../css/style.css">
 </head>
 
-<body>
-    <header class="navbar">
-        <h1>Shopsphere - Seller</h1>
-        <nav>
-            <a href="dashboard.html">Dashboard</a>
-            <a href="products.html">My products</a>
-            <a href="orders.html">Orders</a>
-            <a href="#" id="logout-link">Logout</a>
-        </nav>
-    </header>
+<body class="seller-layout">
 
-    <main class="container">
-        <h2 id="form-title">Add a product</h2>
-        <form id="product-form" class="panel">
-            <label>Name</label>
-            <input type="text" id="name" required>
+    <!-- Seller Sidebar -->
+    <aside class="seller-sidebar">
 
-            <label>Description</label>
-            <textarea id="description" rows="3"></textarea>
-
-            <div class="row">
-                <div><label>Price</label><input type="number" id="price" step="0.01" min="0" required></div>
-                <div><label>Stock</label><input type="number" id="stock" step="1" min="0" required></div>
-                <div><label>Category</label><select id="category_id">
-                        <option value="">None</option>
-                    </select></div>
-            </div>
-            <label>Upload Product Image</label>
-            <input type="file" id="product_image" accept="image/jpeg,image/png,image/webp">
-
-            <label>Image URL (optional)</label>
-            <input type="url" id="image_url" placeholder="https://...">
-
-            <div class="actions">
-                <button type="submit" id="save-btn">Add product</button>
-                <button type="button" id="cancel-btn" class="secondary" hidden>Cancel edit</button>
-            </div>
-            <p id="msg"></p>
-        </form>
-
-        <h2>My products</h2>
-        <div class="table-wrap">
-            <table>
-                <thead>
-                    <tr>
-                        <th>Name</th>
-                        <th>Category</th>
-                        <th>Price</th>
-                        <th>Stock</th>
-                        <th>Status</th>
-                        <th></th>
-                    </tr>
-                </thead>
-                <tbody id="rows">
-                    <tr>
-                        <td colspan="6">Loading...</td>
-                    </tr>
-                </tbody>
-            </table>
+        <div class="sidebar-brand">
+            <a href="../../index.html">
+                <h1>Shop<span>Sphere</span></h1>
+            </a>
+            <p>SELLER PANEL</p>
         </div>
-    </main>
 
+        <div class="sidebar-section">
+            <p class="sidebar-heading">MAIN MENU</p>
+
+            <nav class="sidebar-nav">
+                <a href="../../index.html">
+                    <span class="sidebar-icon">⌂</span>
+                    Home
+                </a>
+
+                <a href="dashboard.html">
+                    <span class="sidebar-icon">▤</span>
+                    Dashboard
+                </a>
+
+                <a href="products.html" class="active">
+                    <span class="sidebar-icon">▦</span>
+                    My Products
+                </a>
+
+                <a href="orders.html">
+                    <span class="sidebar-icon">▤</span>
+                    Orders
+                </a>
+            </nav>
+        </div>
+
+        <div class="sidebar-bottom">
+            <p id="sidebar-user" class="sidebar-user">Seller</p>
+
+            <a href="#" id="logout-link" class="logout-item">
+                <span class="sidebar-icon">↪</span>
+                Logout
+            </a>
+        </div>
+
+    </aside>
+
+    <!-- Main Content -->
+    <div class="seller-main">
+
+        <header class="seller-topbar">
+            <div>
+                <h2>My Products</h2>
+                <p>Manage your products and inventory.</p>
+            </div>
+        </header>
+
+        <main class="seller-content">
+
+            <h2 id="form-title">Add a product</h2>
+
+            <form id="product-form" class="panel">
+
+                <label>Name</label>
+                <input type="text" id="name" required>
+
+                <label>Description</label>
+                <textarea id="description" rows="3"></textarea>
+
+                <div class="row">
+                    <div>
+                        <label>Price</label>
+                        <input type="number" id="price" step="0.01" min="0" required>
+                    </div>
+
+                    <div>
+                        <label>Stock</label>
+                        <input type="number" id="stock" step="1" min="0" required>
+                    </div>
+
+                    <div>
+                        <label>Category</label>
+                        <select id="category_id">
+                            <option value="">None</option>
+                        </select>
+                    </div>
+                </div>
+
+                <label>Upload Product Image</label>
+                <input type="file" id="product_image"
+                    accept="image/jpeg,image/png,image/webp">
+
+                <label>Image URL (optional)</label>
+                <input type="url" id="image_url" placeholder="https://...">
+
+                <div class="actions">
+                    <button type="submit" id="save-btn">Add product</button>
+                    <button type="button" id="cancel-btn" class="secondary" hidden>
+                        Cancel edit
+                    </button>
+                </div>
+
+                <p id="msg"></p>
+
+            </form>
+
+            <h2>My Products</h2>
+
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Category</th>
+                            <th>Price</th>
+                            <th>Stock</th>
+                            <th>Status</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="rows">
+                        <tr>
+                            <td colspan="6">Loading...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+        </main>
+
+        <footer class="footer">
+            &copy; 2026 ShopSphere. All rights reserved.
+        </footer>
+
+    </div>
+
+    <!-- Existing Scripts -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="../../js/config.js"></script>
     <script src="../../js/supabaseClient.js"></script>
     <script src="../../js/api.js"></script>
     <script src="../../js/auth.js"></script>
+
     <script>
-        setupNavbar({
-            login: '../login.html',
-            signup: '../signup.html',
-            cart: '../customer/cart.html',
-            orders: '#',
-            dashboard: 'dashboard.html',
-            logout: '../login.html'
-        });
+        setupNavbar();
+
         let myList = [];
         let editingId = null;
+
         const $ = (id) => document.getElementById(id);
+
         async function uploadProductImage(file) {
             if (!file) return null;
 
@@ -115,36 +191,52 @@
 
             return data.publicUrl;
         }
+
         async function init() {
             const profile = await requireRole(['seller'], '../login.html');
+
             if (!profile) return;
+
+            $('sidebar-user').textContent =
+                'Hi, ' + (profile.full_name || profile.email);
+
             const cats = await apiFetch('/categories');
-            cats.forEach(c => $('category_id').insertAdjacentHTML('beforeend',
-                `<option value="${c.id}">${escapeHtml(c.name)}</option>`));
+
+            cats.forEach(c => $('category_id').insertAdjacentHTML(
+                'beforeend',
+                `<option value="${c.id}">${escapeHtml(c.name)}</option>`
+            ));
+
             await loadMine();
         }
 
         async function loadMine() {
             try {
                 myList = await apiFetch('/products/mine/list');
+
                 if (myList.length === 0) {
-                    $('rows').innerHTML = '<tr><td colspan="6">You have no products yet.</td></tr>';
+                    $('rows').innerHTML =
+                        '<tr><td colspan="6">You have no products yet.</td></tr>';
                     return;
                 }
+
                 $('rows').innerHTML = myList.map(p => `
-          <tr>
-            <td>${escapeHtml(p.name)}</td>
-            <td>${escapeHtml(p.categories ? p.categories.name : '-')}</td>
-            <td>${formatPrice(p.price)}</td>
-            <td>${p.stock}</td>
-            <td>${p.is_active ? 'Visible' : 'Hidden'}</td>
-            <td class="row-actions">
-              <button data-edit="${p.id}">Edit</button>
-              <button data-del="${p.id}" class="danger">Delete</button>
-            </td>
-          </tr>`).join('');
+                    <tr>
+                        <td>${escapeHtml(p.name)}</td>
+                        <td>${escapeHtml(p.categories ? p.categories.name : '-')}</td>
+                        <td>${formatPrice(p.price)}</td>
+                        <td>${p.stock}</td>
+                        <td>${p.is_active ? 'Visible' : 'Hidden'}</td>
+                        <td class="row-actions">
+                            <button data-edit="${p.id}">Edit</button>
+                            <button data-del="${p.id}" class="danger">Delete</button>
+                        </td>
+                    </tr>
+                `).join('');
+
             } catch (err) {
-                $('rows').innerHTML = `<tr><td colspan="6">Error: ${escapeHtml(err.message)}</td></tr>`;
+                $('rows').innerHTML =
+                    `<tr><td colspan="6">Error: ${escapeHtml(err.message)}</td></tr>`;
             }
         }
 
@@ -195,6 +287,7 @@
                 resetForm();
                 $('msg').textContent = 'Product saved successfully!';
                 await loadMine();
+
             } catch (err) {
                 console.error('Product save error:', err);
                 $('msg').textContent = 'Error: ' + err.message;
@@ -207,6 +300,7 @@
 
             if (editId) {
                 const p = myList.find(x => x.id === editId);
+
                 editingId = p.id;
                 $('name').value = p.name;
                 $('description').value = p.description || '';
@@ -214,17 +308,23 @@
                 $('stock').value = p.stock;
                 $('category_id').value = p.category_id || '';
                 $('image_url').value = p.image_url || '';
+
                 $('form-title').textContent = 'Edit product';
                 $('save-btn').textContent = 'Save changes';
                 $('cancel-btn').hidden = false;
+
                 window.scrollTo({ top: 0, behavior: 'smooth' });
             }
 
             if (delId && confirm('Delete this product?')) {
                 try {
-                    const r = await apiFetch('/products/' + delId, { method: 'DELETE' });
+                    const r = await apiFetch('/products/' + delId, {
+                        method: 'DELETE'
+                    });
+
                     $('msg').textContent = r.message;
                     await loadMine();
+
                 } catch (err) {
                     $('msg').textContent = 'Error: ' + err.message;
                 }
@@ -232,8 +332,9 @@
         });
 
         $('cancel-btn').addEventListener('click', resetForm);
+
         init();
     </script>
-</body>
 
+</body>
 </html>
