@@ -6,6 +6,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Incoming Orders - ShopSphere</title>
+    <link rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
     <link rel="stylesheet" href="../../css/style.css">
 </head>
 
@@ -45,6 +47,14 @@
                     <span class="sidebar-icon">▤</span>
                     Orders
                 </a>
+                <a href="reviews.html">
+    <span class="sidebar-icon">★</span>
+    Customer Reviews
+</a>
+                    <a href="profile.html">
+  <span class="sidebar-icon">♙</span>
+ My Profile
+</a>
 
             </nav>
         </div>
@@ -66,6 +76,9 @@
     <div class="seller-main">
 
         <header class="seller-topbar">
+                    <button type="button" class="sidebar-toggle" id="sidebar-toggle"
+        aria-label="Open sidebar">
+        <i class="fa-solid fa-bars"></i>
             <div>
                 <h2>Incoming Orders</h2>
                 <p>Manage customer orders and update delivery status.</p>
@@ -170,7 +183,7 @@
 
                     return (order.items || []).map(item => `
                         <tr>
-                            <td>${escapeHtml(order.orderId || order.order_id)}</td>
+                            <td>#${escapeHtml(String(order.orderId || order.order_id || '').substring(0, 8).toUpperCase())}</td>
                             <td>${escapeHtml(customer)}</td>
                             <td>${escapeHtml(item.productName || item.product_name || item.name)}</td>
                             <td>${escapeHtml(item.quantity)}</td>
@@ -181,19 +194,25 @@
                             <td>${escapeHtml(phone)}</td>
                             <td class="row-actions">
 
-                                <button data-item-id="${escapeHtml(item.id || item.itemId)}"
-                                    data-status="shipped"
-                                    ${item.status === 'shipped' || item.status === 'delivered' ? 'disabled' : ''}>
-                                    Shipped
-                                </button>
+    <button data-item-id="${escapeHtml(item.id || item.itemId)}"
+        data-status="processing"
+        ${item.status !== 'pending' ? 'disabled' : ''}>
+        Processing
+    </button>
 
-                                <button data-item-id="${escapeHtml(item.id || item.itemId)}"
-                                    data-status="delivered"
-                                    ${item.status === 'delivered' ? 'disabled' : ''}>
-                                    Delivered
-                                </button>
+    <button data-item-id="${escapeHtml(item.id || item.itemId)}"
+        data-status="shipped"
+        ${item.status !== 'processing' ? 'disabled' : ''}>
+        Shipped
+    </button>
 
-                            </td>
+    <button data-item-id="${escapeHtml(item.id || item.itemId)}"
+        data-status="delivered"
+        ${item.status !== 'shipped' ? 'disabled' : ''}>
+        Delivered
+    </button>
+
+</td>
                         </tr>
                     `).join('');
 
@@ -241,6 +260,6 @@
         });
 
     </script>
-
+<script src="../../js/dashboard.js"></script>
 </body>
 </html>

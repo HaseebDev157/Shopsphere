@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 
@@ -6,6 +5,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>My Cart - Shopsphere</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
   <link rel="stylesheet" href="../../css/customer.css">
   <link rel="stylesheet" href="../../css/style.css">
 </head>
@@ -136,9 +136,8 @@
 
         area.innerHTML = `
 
-          <div class="panel">
-
-            <h3 style="margin-bottom:20px;">Cart Items (${items.length})</h3>
+         <div class="panel cart-items-panel">
+    <h3 style="margin-bottom:20px;">Cart Items (${items.length})</h3>
 
             <div class="table-wrap">
               <table>
@@ -160,16 +159,20 @@
               </table>
             </div>
 
-            <div class="cart-total">
-              <span>
-                Total:
-                <strong>${formatPrice(total)}</strong>
-              </span>
-            </div>
+           <div class="cart-total">
+  <div>
+    <span class="total-label">Order Total</span>
+    <strong class="total-amount">${formatPrice(total)}</strong>
+  </div>
+  <span class="total-note">
+    <i class="fa-solid fa-shield-halved"></i>
+    Secure Checkout
+  </span>
+</div>
 
           </div>
 
-          <form id="checkout-form" class="panel" style="margin-top:25px;">
+         <form id="checkout-form" class="panel checkout-card">
 
             <h3>Checkout</h3>
 
@@ -177,15 +180,26 @@
               Enter your delivery details to place your order.
             </p>
 
-            <div style="margin-bottom:18px;">
-              <label for="address">Shipping Address</label>
-              <textarea
-                id="address"
-                rows="3"
-                maxlength="300"
-                placeholder="Enter your complete delivery address"
-                required></textarea>
-            </div>
+        <div class="cart-heading">
+  <div>
+    <p class="cart-eyebrow">SHOPPING / CART</p>
+    <h2>My Shopping Cart</h2>
+    <p>Review your items and complete your order.</p>
+  </div>
+  <a href="../../index.html" class="continue-shopping">
+    <i class="fa-solid fa-arrow-left"></i>
+    Continue Shopping
+  </a>
+</div>
+<div style="margin-bottom:18px;">
+  <label for="address">Shipping Address</label>
+  <textarea
+    id="address"
+    rows="3"
+    maxlength="300"
+    placeholder="Enter your complete delivery address"
+    required></textarea>
+</div>
 
             <div style="margin-bottom:20px;">
               <label for="phone">Phone Number</label>
@@ -299,4 +313,5 @@
   </script>
 
 </body>
+
 </html>

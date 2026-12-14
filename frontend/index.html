@@ -1,12 +1,10 @@
-
 <!DOCTYPE html>
 <html lang="en">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <link rel="stylesheet"
-    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
     <title>ShopSphere - Online Marketplace</title>
 
     <link rel="stylesheet" href="css/style.css">
@@ -40,9 +38,7 @@
             <div class="hero-actions">
                 <a href="#shop" class="btn-hero">Explore Products</a>
 
-                <a href="pages/signup.html"
-                   class="btn-hero btn-hero-outline"
-                   id="sell-btn">
+                <a href="pages/signup.html" class="btn-hero btn-hero-outline" id="sell-btn">
                     Become a Seller
                 </a>
             </div>
@@ -66,6 +62,23 @@
         </div>
     </section>
 
+    <!-- Shop by Category -->
+    <section class="category-section">
+        <div class="category-container">
+            <div class="category-heading">
+                <div>
+                    <p class="eyebrow">BROWSE COLLECTIONS</p>
+                    <h2>Shop by Category</h2>
+                    <p>Find products from your favourite categories.</p>
+                </div>
+            </div>
+
+            <div id="category-grid" class="category-grid">
+                Loading categories...
+            </div>
+        </div>
+    </section>
+
     <!-- Products Section -->
     <main class="container customer-shop" id="shop">
 
@@ -82,8 +95,7 @@
         <div class="shop-filters">
 
             <div class="toolbar">
-                <input type="text" id="search"
-                    placeholder="Search for products...">
+                <input type="text" id="search" placeholder="Search for products...">
 
                 <select id="category">
                     <option value="">All categories</option>
@@ -98,11 +110,9 @@
             </div>
 
             <div class="toolbar toolbar-price">
-                <input type="number" id="min-price"
-                    min="0" step="any" placeholder="Minimum price">
+                <input type="number" id="min-price" min="0" step="any" placeholder="Minimum price">
 
-                <input type="number" id="max-price"
-                    min="0" step="any" placeholder="Maximum price">
+                <input type="number" id="max-price" min="0" step="any" placeholder="Maximum price">
 
                 <button type="button" id="clear-filters" class="btn-clear">
                     Clear Filters
@@ -117,13 +127,129 @@
         </div>
 
     </main>
+    <!-- Product Reviews Modal -->
+    <div id="product-reviews-modal" class="reviews-modal">
+
+        <div class="reviews-modal-content">
+
+            <button type="button" id="close-reviews" class="close-reviews">
+                &times;
+            </button>
+
+            <h2 id="reviews-product-name">Product Reviews</h2>
+
+            <div class="reviews-summary">
+                <strong id="reviews-average">0.0</strong>
+                <span id="reviews-average-stars"></span>
+                <p id="reviews-total">0 reviews</p>
+            </div>
+
+            <div id="product-reviews-list">
+                Loading reviews...
+            </div>
+
+        </div>
+
+    </div>
+    <!-- Why ShopSphere Section -->
+    <section class="why-shopsphere">
+        <div class="why-container">
+
+            <div class="why-heading">
+                <p class="eyebrow">WHY CHOOSE US</p>
+                <h2>Shopping Made Simple</h2>
+                <p>Everything you need for a convenient shopping experience.</p>
+            </div>
+
+            <div class="why-grid">
+
+                <div class="why-card">
+                    <i class="fa-solid fa-store"></i>
+                    <h3>Trusted Sellers</h3>
+                    <p>Discover products from registered marketplace sellers.</p>
+                </div>
+
+                <div class="why-card">
+                    <i class="fa-solid fa-truck-fast"></i>
+                    <h3>Easy Ordering</h3>
+                    <p>Place your orders conveniently through our website.</p>
+                </div>
+
+                <div class="why-card">
+                    <i class="fa-solid fa-money-bill-wave"></i>
+                    <h3>Cash on Delivery</h3>
+                    <p>Pay for your orders when they arrive.</p>
+                </div>
+
+                <div class="why-card">
+                    <i class="fa-solid fa-headset"></i>
+                    <h3>Direct Seller Contact</h3>
+                    <p>Contact sellers directly through WhatsApp.</p>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- Become a Seller Banner -->
+    <section class="seller-banner">
+        <div class="seller-banner-content">
+            <div>
+                <p class="seller-eyebrow">GROW WITH SHOPSPHERE</p>
+                <h2>Start Selling on ShopSphere</h2>
+                <p>
+                    Bring your products online and connect with customers
+                    through our marketplace.
+                </p>
+            </div>
+
+            <a href="pages/signup.html" class="seller-banner-btn">
+                Become a Seller
+                <i class="fa-solid fa-arrow-right"></i>
+            </a>
+        </div>
+    </section>
+
 
     <!-- Footer -->
     <footer class="footer">
-        <h3>Shop<span>Sphere</span></h3>
-        <p>Your marketplace for convenient online shopping.</p>
-        <p>&copy; 2026 ShopSphere. All rights reserved.</p>
+        <div class="footer-container">
+
+            <div class="footer-brand">
+                <h3>Shop<span>Sphere</span></h3>
+                <p>
+                    Your marketplace for convenient online shopping.
+                    Discover products and connect with trusted sellers.
+                </p>
+            </div>
+
+            <div class="footer-links">
+                <h4>Quick Links</h4>
+                <a href="index.html">Home</a>
+                <a href="#shop">Explore Products</a>
+                <a href="pages/login.html">Login</a>
+                <a href="pages/signup.html">Create Account</a>
+            </div>
+
+            <div class="footer-links">
+                <h4>For Sellers</h4>
+                <a href="pages/signup.html">Become a Seller</a>
+            </div>
+
+            <div class="footer-links">
+                <h4>Contact</h4>
+                <p>Connect with sellers through WhatsApp.</p>
+            </div>
+
+        </div>
+
+        <div class="footer-bottom">
+            <p>&copy; 2026 ShopSphere. All rights reserved.</p>
+            <p>Made for convenient online shopping.</p>
+        </div>
     </footer>
+
+
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="js/config.js"></script>
@@ -156,13 +282,51 @@
         const maxPriceBox = document.getElementById('max-price');
         const resultCount = document.getElementById('result-count');
 
+
         async function loadCategories() {
             const cats = await apiFetch('/categories');
+
+            const categoryGrid = document.getElementById('category-grid');
+
             cats.forEach(c => {
                 categorySelect.insertAdjacentHTML('beforeend',
                     `<option value="${c.id}">${escapeHtml(c.name)}</option>`);
             });
+
+            if (cats.length === 0) {
+                categoryGrid.textContent = 'No categories available.';
+                return;
+            }
+
+            categoryGrid.innerHTML = cats.map(c => `
+        <button type="button"
+            class="category-card"
+            data-category-id="${c.id}">
+
+            <span class="category-icon">
+                <i class="fa-solid fa-layer-group"></i>
+            </span>
+
+            <strong>${escapeHtml(c.name)}</strong>
+
+            <span class="category-explore">
+                Explore <i class="fa-solid fa-arrow-right"></i>
+            </span>
+        </button>
+    `).join('');
+
+            categoryGrid.querySelectorAll('.category-card').forEach(card => {
+                card.addEventListener('click', () => {
+                    categorySelect.value = card.dataset.categoryId;
+                    loadProducts();
+
+                    document.getElementById('shop').scrollIntoView({
+                        behavior: 'smooth'
+                    });
+                });
+            });
         }
+
 
         async function loadProducts() {
             const params = new URLSearchParams();
@@ -184,54 +348,87 @@
                     return;
                 }
 
-                grid.innerHTML = products.map(p => `
-                    <div class="card">
-                        <div class="card-img">
-                            ${p.image_url
-                                ? `<img src="${escapeHtml(p.image_url)}" alt="${escapeHtml(p.name)}">`
-                                : '<span>No image</span>'}
-                        </div>
+   grid.innerHTML = products.map(p => `
+    <div class="card customer-product-card">
 
-                        <h3>
-                            <a href="pages/product.html?id=${p.id}">
-                                ${escapeHtml(p.name)}
-                            </a>
-                        </h3>
+        <div class="card-img">
+           <a class="card-img product-image-link"
+   href="pages/product.html?id=${encodeURIComponent(p.id)}"
+   aria-label="View details of ${escapeHtml(p.name)}">
 
-                        <p class="muted">
-                            ${escapeHtml(p.categories ? p.categories.name : 'Uncategorized')}
-                        </p>
+    ${p.image_url
+        ? `<img src="${escapeHtml(p.image_url)}" alt="${escapeHtml(p.name)}">`
+        : '<span>No image</span>'}
 
-                        <p class="price">${formatPrice(p.price)}</p>
+</a>
+        </div>
 
-                        <p class="muted">
-                            ${p.stock > 0 ? p.stock + ' in stock' : 'Out of stock'}
-                        </p>
-<div class="product-order-row">
+        <div class="product-card-content">
+ <h3 class="product-title">
+                <a href="pages/product.html?id=${p.id}">
+                    ${escapeHtml(p.name)}
+                </a>
+            </h3>
+            
+            <p class="product-category">
+                ${escapeHtml(p.categories ? p.categories.name : 'Uncategorized')}
+            </p>
 
-    <a
-        class="web-order"
-        href="pages/product.html?id=${encodeURIComponent(p.id)}">
-        Order on Web
-    </a>
+            <button type="button"
+                class="product-rating product-rating-trigger"
+                data-review-product="${p.id}"
+                data-product-name="${escapeHtml(p.name)}"
+                aria-label="View reviews for ${escapeHtml(p.name)}">
 
-    ${p.seller?.whatsapp_number ? `
-        <a
-            class="whatsapp-order"
-            href="https://wa.me/${p.seller.whatsapp_number.replace(/\D/g, '')}?text=${encodeURIComponent(
-                `Hello, I want to order ${p.name}. Product link: ${new URL(`pages/product.html?id=${encodeURIComponent(p.id)}`, window.location.href).href}`
-            )}"
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label="Order ${escapeHtml(p.name)} on WhatsApp"
-            title="Order on WhatsApp">
-            <i class="fa-brands fa-whatsapp"></i>
-        </a>
-    ` : ''}
+                ${p.review_count > 0 ? `
+                    <span class="rating-stars">
+                        ${Array.from({ length: 5 }, (_, i) =>
+                            `<i class="fa-solid fa-star ${i < Math.round(p.average_rating) ? 'filled' : ''}"></i>`
+                        ).join('')}
+                    </span>
 
-</div>
-                    </div>
-                `).join('');
+                    <strong>${Number(p.average_rating).toFixed(1)}</strong>
+                    <span class="rating-count">(${p.review_count} reviews)</span>
+                ` : `
+                    <span class="no-reviews">No reviews yet</span>
+                `}
+
+            </button>
+
+            <div class="product-card-details">
+                <p class="price">${formatPrice(p.price)}</p>
+
+                <p class="product-stock">
+                    ${p.stock > 0 ? p.stock + ' in stock' : 'Out of stock'}
+                </p>
+            </div>
+
+        </div>
+
+        <div class="product-order-row">
+
+            <a class="web-order"
+                href="pages/product.html?id=${encodeURIComponent(p.id)}">
+                Order Now
+            </a>
+
+            ${p.seller?.whatsapp_number ? `
+                <a class="whatsapp-order"
+                    href="https://wa.me/${p.seller.whatsapp_number.replace(/\D/g, '')}?text=${encodeURIComponent(
+                        `Hello, I want to order ${p.name}. Product link: ${new URL(`pages/product.html?id=${encodeURIComponent(p.id)}`, window.location.href).href}`
+                    )}"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="Order ${escapeHtml(p.name)} on WhatsApp"
+                    title="Order on WhatsApp">
+                    <i class="fa-brands fa-whatsapp"></i>
+                </a>
+            ` : ''}
+
+        </div>
+
+    </div>
+`).join('');
 
             } catch (err) {
                 resultCount.textContent = '';
@@ -264,9 +461,104 @@
             maxPriceBox.value = '';
             loadProducts();
         });
+// =====================================
+// PRODUCT REVIEWS POPUP
+// =====================================
 
+const reviewsModal = document.getElementById('product-reviews-modal');
+const reviewsList = document.getElementById('product-reviews-list');
+
+function renderReviewStars(rating) {
+    return Array.from({ length: 5 }, (_, i) =>
+        `<i class="fa-solid fa-star ${i < rating ? 'filled' : ''}"></i>`
+    ).join('');
+}
+
+// Open reviews when clicking a product rating
+grid.addEventListener('click', async (e) => {
+    const trigger = e.target.closest('.product-rating-trigger');
+
+    if (!trigger) return;
+
+    const productId = trigger.dataset.reviewProduct;
+    const productName = trigger.dataset.productName;
+
+    document.getElementById('reviews-product-name').textContent =
+        productName + ' - Reviews';
+
+    document.getElementById('reviews-average').textContent = '...';
+    document.getElementById('reviews-average-stars').innerHTML = '';
+    document.getElementById('reviews-total').textContent = 'Loading...';
+    reviewsList.textContent = 'Loading reviews...';
+
+    reviewsModal.classList.add('active');
+
+    try {
+        const reviews = await apiFetch(
+            '/reviews/' + encodeURIComponent(productId)
+        );
+
+        if (!Array.isArray(reviews)) {
+            throw new Error('Invalid reviews response.');
+        }
+
+        const total = reviews.length;
+
+        const average = total
+            ? reviews.reduce((sum, r) => sum + Number(r.rating), 0) / total
+            : 0;
+
+        document.getElementById('reviews-average').textContent =
+            average.toFixed(1);
+
+        document.getElementById('reviews-average-stars').innerHTML =
+            renderReviewStars(Math.round(average));
+
+        document.getElementById('reviews-total').textContent =
+            total + (total === 1 ? ' review' : ' reviews');
+
+        if (!total) {
+            reviewsList.innerHTML =
+                '<p class="no-product-reviews">No reviews for this product yet.</p>';
+            return;
+        }
+
+        reviewsList.innerHTML = reviews.map(r => `
+            <div class="customer-review-item">
+
+                <div class="customer-review-header">
+                    <strong>${escapeHtml(r.profiles?.full_name || 'Customer')}</strong>
+                    <span>${new Date(r.created_at).toLocaleDateString()}</span>
+                </div>
+
+                <div class="customer-review-stars">
+                    ${renderReviewStars(Number(r.rating))}
+                </div>
+
+                <p>${escapeHtml(r.review || 'No written comment provided.')}</p>
+
+            </div>
+        `).join('');
+
+    } catch (err) {
+        reviewsList.textContent = 'Unable to load reviews: ' + err.message;
+    }
+});
+
+// Close popup
+document.getElementById('close-reviews').addEventListener('click', () => {
+    reviewsModal.classList.remove('active');
+});
+
+// Close when clicking outside popup
+reviewsModal.addEventListener('click', (e) => {
+    if (e.target === reviewsModal) {
+        reviewsModal.classList.remove('active');
+    }
+});
         loadCategories().then(loadProducts);
     </script>
 
 </body>
+
 </html>

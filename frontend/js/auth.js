@@ -1,11 +1,12 @@
 // Returns the logged-in user's profile (with role), or null
+import { supabaseClient } from './supabaseClient.js';
 async function getProfile() {
   const { data: { session } } = await supabaseClient.auth.getSession();
   if (!session) return null;
 
   const { data, error } = await supabaseClient
     .from('profiles')
-    .select('id, full_name, email, role, is_approved')
+    .select('id, full_name, email, role, is_approved,whatsapp_number')
     .eq('id', session.user.id)
     .single();
 
@@ -13,7 +14,7 @@ async function getProfile() {
 }
 
 // Use at the top of protected pages. Redirects if not allowed.
-async function requireRole(allowedRoles, loginPath) {
+export async function requireRole(allowedRoles, loginPath) {
   const profile = await getProfile();
   if (!profile || !allowedRoles.includes(profile.role)) {
     window.location.href = loginPath;
@@ -34,11 +35,7 @@ function navEscape(v) {
 
 // The folder that contains index.html, worked out from where this very script was
 // loaded. That way every page builds the same links, however deep the page sits.
-const FRONTEND_ROOT = (() => {
-  const el = document.currentScript ||
-    [...document.scripts].find(s => /js\/auth\.js/.test(s.src));
-  return new URL('../', el.src);
-})();
+const FRONTEND_ROOT = new URL('../', import.meta.url);
 
 function pageUrl(path) {
   return new URL(path, FRONTEND_ROOT).href;
@@ -54,7 +51,8 @@ const NAV_LINKS = {
   customer: [
     ['Home', 'index.html'],
     ['Cart', 'pages/customer/cart.html'],
-    ['My orders', 'pages/customer/orders.html']
+    ['My orders', 'pages/customer/orders.html'],
+    ['My Profile', 'pages/customer/profile.html']
   ],
   seller: [
     ['Home', 'index.html'],

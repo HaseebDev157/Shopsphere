@@ -28,19 +28,65 @@ export async function placeOrder(req, res) {
   res.status(201).json({ orderId: data });
 }
 
+
 // GET /api/orders/mine
 export async function myOrders(req, res) {
   const { data, error } = await supabase
     .from('orders')
     .select(
       'id, total, status, payment_status, shipping_address, phone, created_at, ' +
-      'order_items(id, quantity, price, status, products(name))'
+      'order_items(id, product_id, quantity, price, status, products(name, seller_id))'
     )
     .eq('customer_id', req.user.id)
     .order('created_at', { ascending: false });
+
   if (error) return res.status(500).json({ message: error.message });
-  res.json(data);
+
+  // Collect seller IDs from ordered products
+  const sellerIds = [...new Set(
+    (data || [])
+      .flatMap(order => order.order_items || [])
+      .map(item => item.products?.seller_id)
+      .filter(Boolean)
+  )];
+
+  // Fetch seller WhatsApp numbers
+  let sellers = [];
+
+  if (sellerIds.length) {
+    const { data: profiles, error: profileError } = await supabase
+      .from('profiles')
+      .select('id, whatsapp_number')
+      .in('id', sellerIds);
+
+    if (profileError) {
+      return res.status(500).json({ message: profileError.message });
+    }
+
+    sellers = profiles || [];
+  }
+
+  const sellerPhones = new Map(
+    sellers.map(seller => [seller.id, seller.whatsapp_number])
+  );
+
+  // Attach seller WhatsApp number to each product
+  const result = (data || []).map(order => ({
+    ...order,
+    order_items: (order.order_items || []).map(item => ({
+      ...item,
+      products: item.products
+        ? {
+            ...item.products,
+            whatsapp_number: sellerPhones.get(item.products.seller_id) || ''
+          }
+        : null
+    }))
+  }));
+
+  res.json(result);
 }
+
 
 // PUT /api/orders/:id/cancel
 export async function cancelOrder(req, res) {

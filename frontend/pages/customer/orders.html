@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 
@@ -6,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>My Orders - Shopsphere</title>
-
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
     <link rel="stylesheet" href="../../css/style.css">
     <link rel="stylesheet" href="../../css/customer.css">
 </head>
@@ -31,7 +30,33 @@
         </div>
 
         <p id="msg"></p>
+<div id="rating-modal" class="rating-modal">
+    <div class="rating-box">
+        <button type="button" id="close-rating" class="close-rating">
+            &times;
+        </button>
 
+        <h2>Rate this Product</h2>
+        <p>How was your shopping experience?</p>
+
+        <div id="star-rating" class="star-rating">
+            <i class="fa-solid fa-star" data-rating="1"></i>
+            <i class="fa-solid fa-star" data-rating="2"></i>
+            <i class="fa-solid fa-star" data-rating="3"></i>
+            <i class="fa-solid fa-star" data-rating="4"></i>
+            <i class="fa-solid fa-star" data-rating="5"></i>
+        </div>
+
+        <p id="rating-text">Select your rating</p>
+
+        <textarea id="review-text"
+            placeholder="Write your review (optional)"></textarea>
+
+        <button type="button" id="submit-review" class="btn">
+            Submit Review
+        </button>
+    </div>
+</div>
     </main>
 
     <footer class="footer">
@@ -95,16 +120,47 @@
                 }
 
                 area.innerHTML = orders.map((o) => {
+                    const rows = (o.order_items || []).map((i) => {
+                        const phone = String(i.products?.whatsapp_number || '')
+                            .replace(/\D/g, '')
+                            .replace(/^0/, '92');
 
-                    const rows = (o.order_items || []).map((i) => `
-                        <tr>
-                            <td><strong>${escapeHtml(i.products ? i.products.name : '')}</strong></td>
-                            <td>${escapeHtml(i.quantity)}</td>
-                            <td>${formatPrice(i.price)}</td>
-                            <td>${statusBadge(i.status)}</td>
-                        </tr>
-                    `).join('');
+                        const shortOrderId = String(o.id).substring(0, 8).toUpperCase();
 
+                        const message = `Hello! I need an update about my ShopSphere order #${shortOrderId}. Product: ${i.products?.name || ''}.`;
+
+                        const whatsappLink = phone
+                            ? `https://wa.me/${phone}?text=${encodeURIComponent(message)}`
+                            : '';
+
+                        return `
+        <tr>
+            <td><strong>${escapeHtml(i.products ? i.products.name : '')}</strong></td>
+            <td>${escapeHtml(i.quantity)}</td>
+            <td>${formatPrice(i.price)}</td>
+            <td>${statusBadge(i.status)}</td>
+            <td>
+                ${whatsappLink
+                                ? `<a href="${escapeHtml(whatsappLink)}"
+                         target="_blank"
+                         rel="noopener noreferrer"
+                         class="whatsapp-btn"
+                         title="Contact Seller on WhatsApp">
+                         <i class="fa-brands fa-whatsapp"></i> WhatsApp
+                       </a>`
+                                : '<span class="muted">Unavailable</span>'}
+            </td>
+            <td>
+                ${String(i.status).toLowerCase() === 'delivered'
+                                ? `<button class="rate-product-btn"
+                           data-review-product="${escapeHtml(i.product_id)}">
+                          <i class="fa-solid fa-star"></i> Rate Product
+                                   </button>`
+                                : '<span class="muted">Available after delivery</span>'}
+            </td>
+        </tr>
+    `;
+                    }).join('');
                     return `
                         <div class="panel order-card">
 
@@ -144,6 +200,8 @@
                                             <th>Quantity</th>
                                             <th>Price</th>
                                             <th>Status</th>
+                                            <th>Review</th>
+                                            <th>Contact Seller</th>
                                         </tr>
                                     </thead>
                                     <tbody>${rows}</tbody>
@@ -172,26 +230,134 @@
             }
         }
 
-        area.addEventListener('click', async (e) => {
-            const id = e.target.dataset.cancel;
+        
+let selectedRating = 0;
+let currentProductId = '';
+let currentRateButton = null;
 
-            if (!id) return;
+const ratingModal = document.getElementById('rating-modal');
+const starRating = document.getElementById('star-rating');
+const ratingText = document.getElementById('rating-text');
+const reviewText = document.getElementById('review-text');
 
-            if (!window.confirm('Cancel this order?')) return;
+const ratingLabels = [
+    'Select your rating',
+    'Poor',
+    'Fair',
+    'Good',
+    'Very Good',
+    'Excellent'
+];
 
-            try {
-                await apiFetch('/orders/' + encodeURIComponent(id) + '/cancel', {
-                    method: 'PUT'
-                });
+function updateStars() {
+    starRating.querySelectorAll('i').forEach(star => {
+        const value = Number(star.dataset.rating);
 
-                msg.textContent = '';
+        star.classList.toggle('selected', value <= selectedRating);
+    });
 
-            } catch (err) {
-                msg.textContent = 'Error: ' + err.message;
-            }
+    ratingText.textContent = ratingLabels[selectedRating];
+}
 
-            await loadOrders();
+// Open rating popup or handle cancellation
+area.addEventListener('click', async (e) => {
+
+    const rateButton = e.target.closest('[data-review-product]');
+
+    if (rateButton) {
+        currentProductId = rateButton.dataset.reviewProduct;
+        currentRateButton = rateButton;
+        selectedRating = 0;
+
+        reviewText.value = '';
+        updateStars();
+
+        ratingModal.classList.add('active');
+        return;
+    }
+
+    const id = e.target.closest('[data-cancel]')?.dataset.cancel;
+
+    if (!id) return;
+
+    if (!window.confirm('Cancel this order?')) return;
+
+    try {
+        await apiFetch('/orders/' + encodeURIComponent(id) + '/cancel', {
+            method: 'PUT'
         });
+
+        msg.textContent = '';
+
+    } catch (err) {
+        msg.textContent = 'Error: ' + err.message;
+    }
+
+    await loadOrders();
+});
+
+// Select a star
+starRating.addEventListener('click', (e) => {
+    const star = e.target.closest('[data-rating]');
+
+    if (!star) return;
+
+    selectedRating = Number(star.dataset.rating);
+    updateStars();
+});
+
+// Close popup
+document.getElementById('close-rating').addEventListener('click', () => {
+    ratingModal.classList.remove('active');
+});
+
+// Close when clicking outside the popup
+ratingModal.addEventListener('click', (e) => {
+    if (e.target === ratingModal) {
+        ratingModal.classList.remove('active');
+    }
+});
+
+// Submit review
+document.getElementById('submit-review').addEventListener('click', async () => {
+
+    if (selectedRating === 0) {
+        alert('Please select a star rating.');
+        return;
+    }
+
+    const submitButton = document.getElementById('submit-review');
+
+    submitButton.disabled = true;
+    submitButton.textContent = 'Submitting...';
+
+    try {
+        await apiFetch('/reviews', {
+            method: 'POST',
+            body: JSON.stringify({
+                product_id: currentProductId,
+                rating: selectedRating,
+                review: reviewText.value.trim()
+            })
+        });
+
+        alert('Your review was submitted successfully!');
+
+        if (currentRateButton) {
+            currentRateButton.disabled = true;
+            currentRateButton.innerHTML = '<i class="fa-solid fa-check"></i> Reviewed';
+        }
+
+        ratingModal.classList.remove('active');
+
+    } catch (err) {
+        alert(err.message);
+
+    } finally {
+        submitButton.disabled = false;
+        submitButton.textContent = 'Submit Review';
+    }
+});
 
         (async () => {
             const profile = await requireRole(['customer', 'seller'], '../login.html');
@@ -203,4 +369,5 @@
     </script>
 
 </body>
+
 </html>

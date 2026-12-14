@@ -36,6 +36,45 @@ function parsePrice(value) {
   const n = Number(text);
   return Number.isFinite(n) && n >= 0 ? n : null;
 }
+// Attach average rating and review count to products
+async function addReviewStats(products) {
+  if (!products.length) return products;
+
+  const productIds = products.map(product => product.id);
+
+  const { data: reviews, error } = await supabase
+    .from('product_reviews')
+    .select('product_id, rating')
+    .in('product_id', productIds);
+
+  if (error) throw error;
+
+  const stats = {};
+
+  for (const review of reviews || []) {
+    if (!stats[review.product_id]) {
+      stats[review.product_id] = {
+        total: 0,
+        count: 0
+      };
+    }
+
+    stats[review.product_id].total += review.rating;
+    stats[review.product_id].count++;
+  }
+
+  return products.map(product => {
+    const result = stats[product.id];
+
+    return {
+      ...product,
+      average_rating: result
+        ? Number((result.total / result.count).toFixed(1))
+        : 0,
+      review_count: result ? result.count : 0
+    };
+  });
+}
 
 // PUBLIC: list active products
 // optional: ?search= &category= &min_price= &max_price= &sort=newest|price_asc|price_desc|name_asc
@@ -68,16 +107,30 @@ let q = supabase.from('products').select(PUBLIC_FIELDS)
 
   const { data, error } = await q;
   if (error) return res.status(500).json({ message: error.message });
-  res.json(data);
-}
 
+try {
+  const productsWithRatings = await addReviewStats(data || []);
+  res.json(productsWithRatings);
+} catch (err) {
+  res.status(500).json({ message: err.message });
+}
+}
 // PUBLIC: one product
 export async function getProduct(req, res) {
   const { data, error } = await supabase.from('products').select(PUBLIC_FIELDS)
     .eq('id', req.params.id).eq('is_active', true).single();
-  if (error || !data) return res.status(404).json({ message: 'Product not found' });
-  res.json(data);
+
+  if (error || !data) {
+    return res.status(404).json({ message: 'Product not found' });
+  }
+  try {
+    const [productWithRating] = await addReviewStats([data]);
+    res.json(productWithRating);
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
 }
+
 
 // SELLER/ADMIN: my own products (including inactive)
 export async function myProducts(req, res) {

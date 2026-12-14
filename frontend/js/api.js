@@ -1,4 +1,6 @@
-async function apiFetch(path, options = {}) {
+import { supabaseClient } from './supabaseClient.js';
+
+export async function apiFetch(path, options = {}) {
   const { data } = await supabaseClient.auth.getSession();
   const token = data.session ? data.session.access_token : null;
 

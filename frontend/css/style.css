@@ -532,39 +532,61 @@ tbody tr:hover {
    DASHBOARD
 ========================================= */
 
+
 .stats {
     display: grid;
-    gap: 1.3rem;
-    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
-    margin: 1.5rem 0 2rem;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 1.4rem;
+    margin: 1.8rem 0 2.2rem;
 }
 
 .stat-card {
+    position: relative;
+    overflow: hidden;
     background: var(--card);
-    border-radius: 15px;
-    padding: 1.5rem;
+    border-radius: 16px;
+    padding: 1.6rem;
     box-shadow: var(--shadow);
     border: 1px solid var(--border);
     border-left: 4px solid var(--primary);
-    transition: .25s ease;
+    transition: transform .25s ease, box-shadow .25s ease;
 }
 
 .stat-card:hover {
-    transform: translateY(-4px);
+    transform: translateY(-5px);
     box-shadow: var(--shadow-hover);
 }
 
 .stat-card .label {
     color: var(--muted);
-    font-size: .9rem;
+    font-size: .92rem;
+    font-weight: 600;
+    letter-spacing: .2px;
 }
 
 .stat-card .value {
-    font-size: 2rem;
+    font-size: 2.2rem;
     font-weight: 800;
-    margin-top: .3rem;
+    margin-top: .55rem;
     color: var(--text);
+    line-height: 1.2;
 }
+
+@media (max-width: 600px) {
+    .stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: .85rem;
+    }
+
+    .stat-card {
+        padding: 1.1rem;
+    }
+
+    .stat-card .value {
+        font-size: 1.7rem;
+    }
+}
+
 
 .quick-links {
     display: flex;
@@ -1610,5 +1632,373 @@ button {
     *::after {
         transition-duration: 0.01ms !important;
         animation-duration: 0.01ms !important;
+    }
+}
+
+
+/* =====================================
+   SELLER SALES ANALYTICS
+===================================== */
+
+.total-revenue-panel {
+    position: relative;
+    overflow: hidden;
+    padding: 2rem;
+    border: none;
+    border-radius: 18px;
+    background: linear-gradient(120deg, #5b50e8, #8175f3);
+    color: #ffffff;
+    box-shadow: 0 10px 28px rgba(91, 80, 232, 0.18);
+}
+
+.total-revenue-panel::after {
+    content: "";
+    position: absolute;
+    width: 180px;
+    height: 180px;
+    right: -45px;
+    top: -65px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.10);
+}
+
+.total-revenue-panel .label {
+    color: rgba(255,255,255,.85);
+    font-size: .9rem;
+    font-weight: 600;
+}
+
+.total-revenue-panel .value {
+    color: #ffffff;
+    font-size: 2.5rem;
+    font-weight: 800;
+    margin: .8rem 0;
+}
+
+.total-revenue-panel .muted {
+    color: rgba(255,255,255,.8);
+}
+
+.analytics-section {
+    margin: 2rem 0;
+}
+
+.analytics-section .section-header {
+    margin-bottom: 1.2rem;
+}
+
+.analytics-section .section-header h2 {
+    font-size: 1.4rem;
+    color: var(--text);
+    margin-bottom: .4rem;
+}
+
+.analytics-section .section-header p {
+    color: var(--muted);
+    font-size: .92rem;
+}
+
+.analytics-card {
+    background: var(--card);
+    padding: 1.8rem;
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    box-shadow: var(--shadow);
+    height: 350px;
+}
+
+@media (max-width: 600px) {
+    .total-revenue-panel {
+        padding: 1.5rem;
+    }
+
+    .total-revenue-panel .value {
+        font-size: 2rem;
+    }
+
+    .analytics-card {
+        padding: 1rem;
+        height: 280px;
+    }
+}
+.total-revenue-panel {
+    min-height: 170px;
+    padding: 1.6rem 2rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+.total-revenue-panel .value {
+    font-size: 2.3rem;
+    margin: .55rem 0;
+}
+
+.analytics-section {
+    margin-top: 2.2rem;
+}
+
+.analytics-card {
+    height: 360px;
+    padding: 1.5rem 2rem;
+}
+/* =================================
+   MOBILE DASHBOARD SIDEBAR
+================================= */
+
+/* =================================
+   MOBILE SLIDE-OUT DASHBOARD SIDEBAR
+================================= */
+.seller-topbar {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    padding: 18px 24px;
+}
+
+.sidebar-toggle {
+    display: none;
+}
+
+@media (max-width: 768px) {
+    .seller-topbar {
+        position: relative;
+        justify-content: flex-start;
+        min-height: 75px;
+    }
+
+    .seller-topbar .sidebar-toggle {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 42px;
+        height: 42px;
+        flex: 0 0 42px;
+        padding: 0;
+        margin: 0;
+    }
+
+    .seller-topbar h2 {
+        margin: 0;
+        font-size: 21px;
+    }
+}
+
+
+.sidebar-overlay {
+    display: none;
+}
+
+@media (max-width: 768px) {
+
+    .seller-sidebar {
+        width: 255px;
+        min-width: 255px;
+        height: 100vh;
+        position: fixed;
+        top: 0;
+        left: -280px;
+        padding: 25px 16px;
+        z-index: 1000;
+        overflow-y: auto;
+        overflow-x: hidden;
+        flex-direction: column;
+        transition: left 0.3s ease;
+    }
+
+    .seller-sidebar.active {
+        left: 0;
+    }
+
+    .seller-sidebar .sidebar-brand {
+        display: block;
+        padding: 5px 12px 35px;
+        text-align: left;
+    }
+
+    .seller-sidebar .sidebar-brand h1 {
+        font-size: 25px;
+    }
+
+    .seller-sidebar .sidebar-brand h1 span {
+        display: inline;
+    }
+
+    .seller-sidebar .sidebar-brand p,
+    .seller-sidebar .sidebar-heading {
+        display: block;
+        font-size: 11px;
+    }
+
+    .seller-sidebar .sidebar-nav {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .seller-sidebar .sidebar-nav a,
+    .seller-sidebar .logout-item {
+        justify-content: flex-start;
+        font-size: 14px;
+    }
+
+    .seller-sidebar .sidebar-icon {
+        font-size: 20px;
+        width: 23px;
+    }
+
+    .seller-sidebar .sidebar-bottom {
+        margin-top: auto;
+        padding-top: 15px;
+        border-top: 1px solid #293548;
+    }
+
+    .seller-main {
+        width: 100%;
+        margin-left: 0;
+        padding-top: 0;
+    }
+
+    .seller-topbar {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        padding: 18px 16px;
+    }
+
+    
+
+    .sidebar-overlay.active {
+        display: block;
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.5);
+        z-index: 999;
+    }
+}
+
+
+/* Seller customer reviews */
+
+.reviews-container {
+    display: grid;
+    gap: 18px;
+}
+
+.review-card {
+    padding: 22px;
+    background: #fff;
+    border-radius: 12px;
+}
+
+.review-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 15px;
+}
+
+.review-card-header h3 {
+    margin: 0 0 6px;
+}
+
+.review-date {
+    color: #718096;
+    font-size: 13px;
+}
+
+.review-stars {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    margin: 15px 0;
+}
+
+.review-stars i {
+    color: #d1d5db;
+}
+
+.review-stars i.filled {
+    color: #f5a623;
+}
+
+.review-stars strong {
+    margin-left: 6px;
+}
+
+.review-message {
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+}
+
+
+/* Admin Customer Reviews */
+
+.reviews-container {
+    display: grid;
+    gap: 18px;
+    margin-top: 25px;
+}
+
+.review-card {
+    background: #fff;
+    padding: 24px;
+    border-radius: 14px;
+    border: 1px solid #e5e7eb;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.04);
+}
+
+.review-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 15px;
+}
+
+.review-card-header h3 {
+    margin: 0 0 10px;
+    color: #172033;
+    font-size: 18px;
+}
+
+.review-date {
+    color: #718096;
+    font-size: 13px;
+    margin: 5px 0;
+}
+
+.review-stars {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    margin: 18px 0 12px;
+}
+
+.review-stars i {
+    color: #d1d5db;
+}
+
+.review-stars i.filled {
+    color: #f5a623;
+}
+
+.review-stars strong {
+    margin-left: 6px;
+    color: #172033;
+}
+
+.review-message {
+    color: #475569;
+    line-height: 1.6;
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+@media (max-width: 600px) {
+    .review-card {
+        padding: 18px;
+    }
+
+    .review-card-header {
+        flex-direction: column;
     }
 }

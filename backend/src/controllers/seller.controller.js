@@ -30,6 +30,7 @@ export async function getSellerStats(req, res) {
   let revenue = 0;
 
   let pendingCount = 0;
+  let processingCount = 0;
   let shippedCount = 0;
   let deliveredCount = 0;
 
@@ -41,6 +42,7 @@ export async function getSellerStats(req, res) {
       const status = String(item.status || 'pending').toLowerCase();
 
       if (status === 'pending') pendingCount++;
+      if (status === 'processing') processingCount++;
       if (status === 'shipped') shippedCount++;
       if (status === 'delivered') deliveredCount++;
     }
@@ -52,6 +54,7 @@ export async function getSellerStats(req, res) {
     revenue,
     lowStockCount: lowStock.count || 0,
     pendingCount,
+    processingCount,
     shippedCount,
     deliveredCount
   });
@@ -134,8 +137,10 @@ export async function getSellerOrders(req, res) {
 // PUT /api/seller/order-items/:id/status   body: { status: 'shipped' | 'delivered' }
 export async function updateSellerOrderItemStatus(req, res) {
   const status = String(req.body?.status || '').toLowerCase();
-  if (!['shipped', 'delivered'].includes(status)) {
-    return res.status(400).json({ message: 'Status must be shipped or delivered' });
+  if (!['processing', 'shipped', 'delivered'].includes(status)) {
+    return res.status(400).json({
+        message: 'Status must be processing, shipped or delivered'
+    });
   }
 
   const { data: item, error } = await supabase
@@ -163,4 +168,63 @@ export async function updateSellerOrderItemStatus(req, res) {
   }
 
   res.json({ message: `Order item marked ${status}`, status, order: data });
+}
+
+
+
+// GET /api/seller/analytics
+export async function getSellerAnalytics(req, res) {
+  const sellerId = req.user.id;
+
+  try {
+    const { data: items, error } = await supabase
+      .from('order_items')
+      .select(`
+        quantity,
+        price,
+        status,
+        orders!inner(created_at, status)
+      `)
+      .eq('seller_id', sellerId)
+      .eq('status', 'delivered')
+      .neq('orders.status', 'cancelled');
+
+    if (error) {
+      return res.status(500).json({ message: error.message });
+    }
+const totalRevenue = (items || []).reduce(
+    (total, item) =>
+        total + Number(item.price) * Number(item.quantity),
+    0
+);
+    const today = new Date();
+    const dailyRevenue = [];
+
+    for (let i = 6; i >= 0; i--) {
+      const date = new Date(today);
+      date.setDate(today.getDate() - i);
+
+      const day = date.toISOString().slice(0, 10);
+
+      const revenue = (items || [])
+        .filter(item =>
+          item.orders?.created_at?.slice(0, 10) === day
+        )
+        .reduce(
+          (total, item) =>
+            total + Number(item.price) * Number(item.quantity),
+          0
+        );
+
+      dailyRevenue.push({ date: day, revenue });
+    }
+
+    res.json({
+    dailyRevenue,
+    totalRevenue
+});
+
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
 }

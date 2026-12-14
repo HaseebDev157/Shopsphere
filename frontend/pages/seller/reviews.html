@@ -1,0 +1,179 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Customer Reviews - ShopSphere</title>
+
+    <link rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link rel="stylesheet" href="../../css/style.css">
+</head>
+
+<body class="seller-layout">
+
+    <aside class="seller-sidebar">
+
+        <div class="sidebar-brand">
+            <a href="../../index.html">
+                <h1>Shop<span>Sphere</span></h1>
+            </a>
+            <p>SELLER PANEL</p>
+        </div>
+
+        <div class="sidebar-section">
+            <p class="sidebar-heading">MAIN MENU</p>
+
+            <nav class="sidebar-nav">
+                <a href="../../index.html">
+                    <span class="sidebar-icon">⌂</span>
+                    Home
+                </a>
+
+                <a href="dashboard.html">
+                    <span class="sidebar-icon">▤</span>
+                    Dashboard
+                </a>
+
+                <a href="products.html">
+                    <span class="sidebar-icon">▦</span>
+                    My Products
+                </a>
+
+                <a href="orders.html">
+                    <span class="sidebar-icon">▤</span>
+                    Orders
+                </a>
+
+                <a href="reviews.html" class="active">
+                    <span class="sidebar-icon">★</span>
+                    Customer Reviews
+                </a>
+
+                <a href="profile.html">
+                    <span class="sidebar-icon">♙</span>
+                    My Profile
+                </a>
+            </nav>
+        </div>
+
+        <div class="sidebar-bottom">
+            <p id="sidebar-user" class="sidebar-user">Seller</p>
+
+            <a href="#" id="logout-link" class="logout-item">
+                <span class="sidebar-icon">↪</span>
+                Logout
+            </a>
+        </div>
+
+    </aside>
+
+    <div class="seller-main">
+
+        <header class="seller-topbar">
+            <button type="button" class="sidebar-toggle"
+                id="sidebar-toggle" aria-label="Open sidebar">
+                <i class="fa-solid fa-bars"></i>
+            </button>
+
+            <div>
+                <h2>Customer Reviews</h2>
+                <p>See what customers think about your products.</p>
+            </div>
+        </header>
+
+        <main class="seller-content">
+
+            <div class="shop-heading">
+                <div>
+                    <h2>Product Reviews</h2>
+                    <p class="muted">Reviews submitted by verified customers.</p>
+                </div>
+            </div>
+
+            <div id="reviews-container" class="reviews-container">
+                Loading reviews...
+            </div>
+
+        </main>
+
+        <footer class="footer">
+            &copy; 2026 ShopSphere. All rights reserved.
+        </footer>
+
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="../../js/config.js"></script>
+    <script src="../../js/supabaseClient.js"></script>
+    <script src="../../js/api.js"></script>
+    <script src="../../js/auth.js"></script>
+
+    <script>
+        async function init() {
+            const profile = await requireRole(['seller'], '../login.html');
+
+            if (!profile) return;
+
+            document.getElementById('sidebar-user').textContent =
+                'Hi, ' + (profile.full_name || profile.email);
+
+            await loadReviews();
+        }
+
+        async function loadReviews() {
+            const container = document.getElementById('reviews-container');
+
+            try {
+                const reviews = await apiFetch('/reviews/seller');
+
+                if (!reviews.length) {
+                    container.innerHTML =
+                        '<p class="muted">No customer reviews yet.</p>';
+                    return;
+                }
+
+                container.innerHTML = reviews.map(r => `
+                    <div class="panel review-card">
+
+                        <div class="review-card-header">
+                            <div>
+                                <h3>${escapeHtml(r.products?.name || 'Product')}</h3>
+                                <p class="muted">
+                                    By ${escapeHtml(r.profiles?.full_name || 'Customer')}
+                                </p>
+                            </div>
+
+                            <span class="review-date">
+                                ${new Date(r.created_at).toLocaleDateString()}
+                            </span>
+                        </div>
+
+                        <div class="review-stars">
+                            ${Array.from({ length: 5 }, (_, i) =>
+                                `<i class="fa-solid fa-star ${i < r.rating ? 'filled' : ''}"></i>`
+                            ).join('')}
+                            <strong>${r.rating}/5</strong>
+                        </div>
+
+                        <p class="review-message">
+                            ${escapeHtml(r.review || 'No written comment provided.')}
+                        </p>
+
+                    </div>
+                `).join('');
+
+            } catch (err) {
+                container.textContent = 'Error: ' + err.message;
+            }
+        }
+
+        init();
+    </script>
+
+    <script src="../../js/dashboard.js"></script>
+
+</body>
+</html>

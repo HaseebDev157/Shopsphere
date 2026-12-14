@@ -1,0 +1,458 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>My Profile - ShopSphere</title>
+      <link rel="stylesheet"
+href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link rel="stylesheet" href="../../css/style.css">
+
+    <style>
+        .profile-header-card {
+            background: linear-gradient(120deg, #211b55, #5b50e8);
+            color: white;
+            padding: 35px;
+            border-radius: 18px;
+            display: flex;
+            align-items: center;
+            gap: 25px;
+            margin-bottom: 28px;
+        }
+
+        .profile-avatar {
+            width: 90px;
+            height: 90px;
+            border-radius: 50%;
+            background: white;
+            color: #5b50e8;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 36px;
+            font-weight: 800;
+            flex-shrink: 0;
+        }
+
+        .profile-header-info h2 {
+            margin: 0 0 8px;
+            font-size: 27px;
+        }
+
+        .profile-header-info p {
+            margin: 5px 0;
+            color: #e0e0ff;
+        }
+
+        .seller-role-badge {
+            display: inline-block;
+            margin-top: 10px;
+            padding: 6px 14px;
+            background: rgba(255,255,255,.18);
+            border-radius: 20px;
+            font-size: 13px;
+        }
+
+        .profile-info-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 18px;
+            margin-bottom: 28px;
+        }
+
+        .profile-info-box {
+            background: white;
+            padding: 22px;
+            border-radius: 14px;
+            border: 1px solid #e5e7eb;
+        }
+
+        .profile-info-box p {
+            color: #6b7280;
+            font-size: 13px;
+            margin-bottom: 8px;
+        }
+
+        .profile-info-box h3 {
+            font-size: 16px;
+            margin: 0;
+            overflow-wrap: anywhere;
+        }
+
+        .profile-form-panel {
+            background: white;
+            padding: 28px;
+            border-radius: 16px;
+            border: 1px solid #e5e7eb;
+            margin-bottom: 25px;
+        }
+
+        .profile-form-panel h2 {
+            margin-top: 0;
+            margin-bottom: 8px;
+        }
+
+        .profile-form-panel > p {
+            color: #6b7280;
+            margin-bottom: 24px;
+        }
+
+        .profile-form-panel label {
+            display: block;
+            margin: 16px 0 7px;
+            font-weight: 600;
+        }
+
+        .profile-form-panel input {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 13px 14px;
+            border: 1px solid #dfe3ed;
+            border-radius: 9px;
+        }
+
+        .profile-form-panel input:focus {
+            outline: none;
+            border-color: #5b50e8;
+        }
+
+        .profile-message {
+            margin-top: 15px;
+        }
+
+        @media(max-width: 600px) {
+            .profile-header-card {
+                padding: 23px;
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .profile-info-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .profile-form-panel {
+                padding: 20px;
+            }
+        }
+        /* Better spacing for profile forms */
+.profile-form-panel form button {
+    margin-top: 22px;
+    padding: 13px 24px;
+}
+
+.profile-form-panel .profile-message {
+    margin-top: 18px;
+}
+
+.profile-form-panel {
+    margin-bottom: 30px;
+}
+    </style>
+</head>
+
+<body class="seller-layout">
+
+    <aside class="seller-sidebar">
+
+        <div class="sidebar-brand">
+            <a href="../../index.html">
+                <h1>Shop<span>Sphere</span></h1>
+            </a>
+            <p>SELLER PANEL</p>
+        </div>
+
+        <div class="sidebar-section">
+            <p class="sidebar-heading">MAIN MENU</p>
+
+            <nav class="sidebar-nav">
+                <a href="../../index.html">
+                    <span class="sidebar-icon">⌂</span> Home
+                </a>
+
+                <a href="dashboard.html">
+                    <span class="sidebar-icon">▤</span> Dashboard
+                </a>
+
+                <a href="products.html">
+                    <span class="sidebar-icon">▦</span> My Products
+                </a>
+
+                <a href="orders.html">
+                    <span class="sidebar-icon">▤</span> Orders
+                </a>
+                <a href="reviews.html">
+    <span class="sidebar-icon">★</span>
+    Customer Reviews
+</a>
+
+                <a href="profile.html" class="active">
+                    <span class="sidebar-icon">♙</span> Profile
+                </a>
+            </nav>
+        </div>
+
+        <div class="sidebar-bottom">
+            <p id="sidebar-user" class="sidebar-user">Seller</p>
+
+            <a href="#" id="logout-link" class="logout-item">
+                <span class="sidebar-icon">↪</span> Logout
+            </a>
+        </div>
+
+    </aside>
+
+    <div class="seller-main">
+
+        <header class="seller-topbar">
+               <button type="button" class="sidebar-toggle" id="sidebar-toggle"
+        aria-label="Open sidebar">
+        <i class="fa-solid fa-bars"></i>
+            <div>
+                <h2>My Profile</h2>
+                <p>Manage your ShopSphere seller account.</p>
+            </div>
+        </header>
+
+        <main class="seller-content">
+
+            <!-- Profile Header -->
+            <section class="profile-header-card">
+
+                <div class="profile-avatar" id="profile-avatar">
+                    S
+                </div>
+
+                <div class="profile-header-info">
+                    <h2 id="display-name">Seller Name</h2>
+                    <p id="display-email">seller@email.com</p>
+                    <span class="seller-role-badge">
+                        Verified Account Type: Seller
+                    </span>
+                </div>
+
+            </section>
+
+            <!-- Account Details -->
+            <section class="profile-info-grid">
+
+                <div class="profile-info-box">
+                    <p>ACCOUNT ROLE</p>
+                    <h3>Seller</h3>
+                </div>
+
+                <div class="profile-info-box">
+                    <p>WHATSAPP NUMBER</p>
+                    <h3 id="display-whatsapp">Not added</h3>
+                </div>
+
+            </section>
+
+            <!-- Edit Profile -->
+            <section class="profile-form-panel">
+
+                <h2>Personal Information</h2>
+                <p>Update your personal account information.</p>
+
+                <form id="profile-form">
+
+                    <label for="full_name">Full Name</label>
+                    <input type="text" id="full_name" required>
+
+                    <label for="email">Email Address</label>
+                    <input type="email" id="email" disabled>
+
+                    <label for="whatsapp_number">WhatsApp Number</label>
+                    <input type="tel" id="whatsapp_number"
+                        placeholder="03001234567">
+
+                    <button type="submit" id="save-btn">
+                        Save Changes
+                    </button>
+
+                    <p id="profile-msg" class="profile-message"></p>
+
+                </form>
+
+            </section>
+
+            <!-- Change Password -->
+            <section class="profile-form-panel">
+
+                <h2>Security Settings</h2>
+                <p>Change your account password.</p>
+
+                <form id="password-form">
+
+                    <label for="new-password">New Password</label>
+                    <input type="password" id="new-password"
+                        minlength="6" required>
+
+                    <label for="confirm-password">
+                        Confirm New Password
+                    </label>
+                    <input type="password" id="confirm-password"
+                        minlength="6" required>
+
+                    <button type="submit" id="password-btn">
+                        Update Password
+                    </button>
+
+                    <p id="password-msg" class="profile-message"></p>
+
+                </form>
+
+            </section>
+
+        </main>
+
+        <footer class="footer">
+            &copy; 2026 ShopSphere. All rights reserved.
+        </footer>
+
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="../../js/config.js"></script>
+    <script src="../../js/supabaseClient.js"></script>
+    <script src="../../js/api.js"></script>
+    <script src="../../js/auth.js"></script>
+
+    <script>
+
+        setupNavbar();
+
+        const $ = id => document.getElementById(id);
+
+        async function initProfile() {
+
+            const profile = await requireRole(
+                ['seller'],
+                '../login.html'
+            );
+
+            if (!profile) return;
+
+            const name = profile.full_name || 'Seller';
+
+            $('sidebar-user').textContent = 'Hi, ' + name;
+            $('display-name').textContent = name;
+            $('display-email').textContent = profile.email || '';
+            $('profile-avatar').textContent =
+                name.charAt(0).toUpperCase();
+
+            $('full_name').value = profile.full_name || '';
+            $('email').value = profile.email || '';
+            $('whatsapp_number').value =
+                profile.whatsapp_number || '';
+
+            $('display-whatsapp').textContent =
+                profile.whatsapp_number || 'Not added';
+        }
+
+        // Save profile
+        $('profile-form').addEventListener('submit', async e => {
+
+            e.preventDefault();
+
+            $('profile-msg').textContent = 'Saving...';
+            $('save-btn').disabled = true;
+
+            try {
+
+                const { data: { user }, error: userError } =
+                    await supabaseClient.auth.getUser();
+
+                if (userError || !user) {
+                    throw new Error('Please log in again.');
+                }
+
+                const name = $('full_name').value.trim();
+                const whatsapp = $('whatsapp_number').value.trim();
+
+                const { error } = await supabaseClient
+                    .from('profiles')
+                    .update({
+                        full_name: name,
+                        whatsapp_number: whatsapp
+                    })
+                    .eq('id', user.id);
+
+                if (error) throw error;
+
+                $('display-name').textContent = name;
+                $('profile-avatar').textContent =
+                    name.charAt(0).toUpperCase();
+
+                $('display-whatsapp').textContent =
+                    whatsapp || 'Not added';
+
+                $('sidebar-user').textContent = 'Hi, ' + name;
+
+                $('profile-msg').textContent =
+                    'Profile updated successfully!';
+
+            } catch (err) {
+
+                $('profile-msg').textContent =
+                    'Error: ' + err.message;
+
+            } finally {
+
+                $('save-btn').disabled = false;
+
+            }
+
+        });
+
+        // Update password
+        $('password-form').addEventListener('submit', async e => {
+
+            e.preventDefault();
+
+            const password = $('new-password').value;
+            const confirmPassword = $('confirm-password').value;
+
+            if (password !== confirmPassword) {
+                $('password-msg').textContent =
+                    'Passwords do not match.';
+                return;
+            }
+
+            $('password-msg').textContent = 'Updating password...';
+            $('password-btn').disabled = true;
+
+            try {
+
+                const { error } = await supabaseClient.auth.updateUser({
+                    password: password
+                });
+
+                if (error) throw error;
+
+                $('password-msg').textContent =
+                    'Password updated successfully!';
+
+                $('password-form').reset();
+
+            } catch (err) {
+
+                $('password-msg').textContent =
+                    'Error: ' + err.message;
+
+            } finally {
+
+                $('password-btn').disabled = false;
+
+            }
+
+        });
+
+        initProfile();
+
+    </script>
+<script src="../../js/dashboard.js"></script>
+</body>
+</html>

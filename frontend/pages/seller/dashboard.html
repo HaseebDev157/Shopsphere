@@ -5,6 +5,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Seller Dashboard - ShopSphere</title>
+  <link rel="stylesheet"
+href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
   <link rel="stylesheet" href="../../css/style.css">
 </head>
 
@@ -45,6 +47,15 @@
           Orders
         </a>
 
+        <a href="reviews.html">
+    <span class="sidebar-icon">★</span>
+    Customer Reviews
+</a>
+        <a href="profile.html">
+  <span class="sidebar-icon">♙</span>
+  My Profile
+</a>
+
       </nav>
     </div>
 
@@ -65,6 +76,10 @@
   <div class="seller-main">
 
     <header class="seller-topbar">
+         <button type="button" class="sidebar-toggle" id="sidebar-toggle"
+        aria-label="Open sidebar">
+        <i class="fa-solid fa-bars"></i>
+    </button>
       <div>
         <h2>Seller Dashboard</h2>
         <p>Manage your store and track performance.</p>
@@ -104,6 +119,10 @@
           <div class="label">Pending Orders</div>
           <div class="value">0</div>
         </div>
+        <div class="stat-card">
+          <div class="label">Processing Orders</div>
+          <div class="value">0</div>
+        </div>
 
         <div class="stat-card">
           <div class="label">Shipped Orders</div>
@@ -127,6 +146,50 @@
           <a href="orders.html">View Orders</a>
         </div>
       </section>
+      <section class="panel total-revenue-panel">
+        <div class="label">Total Sales Revenue</div>
+        <div class="value" id="total-sales-revenue">Rs. 0.00</div>
+        <p class="muted">Revenue from all delivered orders</p>
+      </section>
+      <section class="analytics-section">
+        <div class="section-header">
+          <h2>Sales Analytics</h2>
+          <p>Revenue from delivered orders over the last 7 days</p>
+        </div>
+
+        <div class="analytics-card">
+          <canvas id="sales-chart"></canvas>
+        </div>
+      </section>
+      <section class="panel">
+        <h2>Recent Orders</h2>
+        <p class="muted">Your latest customer orders.</p>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Order</th>
+                <th>Customer</th>
+                <th>Product</th>
+                <th>Quantity</th>
+                <th>Price</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+
+            <tbody id="recent-orders">
+              <tr>
+                <td colspan="6">Loading orders...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="quick-links">
+          <a href="orders.html">View All Orders</a>
+        </div>
+      </section>
 
     </main>
 
@@ -137,6 +200,7 @@
   </div>
 
   <!-- Existing Scripts -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="../../js/config.js"></script>
   <script src="../../js/supabaseClient.js"></script>
@@ -162,7 +226,6 @@
       try {
 
         const stats = await apiFetch('/seller/stats');
-
         const cards = document.querySelectorAll('.stat-card .value');
 
         cards[0].textContent = stats.productCount;
@@ -171,8 +234,9 @@
         cards[3].textContent = stats.lowStockCount;
 
         cards[4].textContent = stats.pendingCount;
-        cards[5].textContent = stats.shippedCount;
-        cards[6].textContent = stats.deliveredCount;
+        cards[5].textContent = stats.processingCount;
+        cards[6].textContent = stats.shippedCount;
+        cards[7].textContent = stats.deliveredCount;
 
       } catch (err) {
 
@@ -182,10 +246,142 @@
 
       }
 
+      // Load Recent Orders
+      try {
+
+        const orders = await apiFetch('/seller/orders');
+
+        const recentItems = (orders || [])
+          .flatMap(order =>
+            (order.items || []).map(item => ({
+              order,
+              item
+            }))
+          )
+          .slice(0, 5);
+
+        const tbody = document.getElementById('recent-orders');
+
+        if (!recentItems.length) {
+          tbody.innerHTML =
+            '<tr><td colspan="6">No orders yet.</td></tr>';
+        } else {
+
+          tbody.innerHTML = recentItems.map(({ order, item }) => `
+            <tr>
+              <td>#${escapeHtml(String(order.orderId || order.order_id || '').substring(0, 8).toUpperCase())}</td>
+              <td>${escapeHtml(order.customerName || order.customer_name || 'Customer')}</td>
+              <td>${escapeHtml(item.productName || item.product_name || item.name || '')}</td>
+              <td>${escapeHtml(item.quantity)}</td>
+              <td>${formatPrice(item.price)}</td>
+              <td>${escapeHtml(item.status || 'pending')}</td>
+            </tr>
+          `).join('');
+
+        }
+
+      } catch (err) {
+
+        document.getElementById('recent-orders').innerHTML =
+          '<tr><td colspan="6">Unable to load recent orders.</td></tr>';
+
+      }
+      // Sales Analytics
+      try {
+        const analytics = await apiFetch('/seller/analytics');
+        document.getElementById('total-sales-revenue').textContent =
+          formatPrice(analytics.totalRevenue);
+        const canvas = document.getElementById('sales-chart');
+
+        const labels = analytics.dailyRevenue.map(item => {
+          const [year, month, day] = item.date.split('-');
+          return `${day}/${month}`;
+        });
+
+        const revenue = analytics.dailyRevenue.map(item => item.revenue);
+
+        new Chart(canvas, {
+          type: 'line',
+          data: {
+            labels,
+            datasets: [{
+              label: 'Revenue (Rs.)',
+              data: revenue,
+              borderColor: '#5b50e8',
+              backgroundColor: 'rgba(91, 80, 232, 0.12)',
+              borderWidth: 3,
+              fill: true,
+              tension: 0.4,
+              pointRadius: 4,
+              pointBackgroundColor: '#5b50e8'
+            }]
+          },
+
+options: {
+    responsive: true,
+    maintainAspectRatio: false,
+
+    interaction: {
+        intersect: false,
+        mode: 'index'
+    },
+
+    plugins: {
+        legend: {
+            display: true,
+            position: 'top',
+            align: 'end'
+        },
+
+        tooltip: {
+            backgroundColor: '#111827',
+            padding: 12,
+            cornerRadius: 8,
+            displayColors: false,
+
+            callbacks: {
+                label: function(context) {
+                    return 'Revenue: Rs. ' +
+                        Number(context.raw).toLocaleString('en-PK', {
+                            minimumFractionDigits: 2,
+                            maximumFractionDigits: 2
+                        });
+                }
+            }
+        }
+    },
+
+    scales: {
+        x: {
+            grid: {
+                display: false
+            }
+        },
+
+        y: {
+            beginAtZero: true,
+
+            grid: {
+                color: 'rgba(100, 116, 139, 0.12)'
+            },
+
+            ticks: {
+                callback: value =>
+                    'Rs. ' + Number(value).toLocaleString('en-PK')
+            }
+        }
+    }
+}
+
+        });
+
+      } catch (err) {
+        console.error('Sales analytics error:', err);
+      }
     })();
 
   </script>
-
+<script src="../../js/dashboard.js"></script>
 </body>
 
 </html>

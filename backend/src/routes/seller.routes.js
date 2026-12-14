@@ -4,7 +4,8 @@ import { allowRoles } from '../middleware/role.js';
 import {
   getSellerStats,
   getSellerOrders,
-  updateSellerOrderItemStatus
+  updateSellerOrderItemStatus,
+  getSellerAnalytics
 } from '../controllers/seller.controller.js';
 
 const router = Router();
@@ -19,5 +20,6 @@ router.use((req, res, next) => {
 router.get('/stats', getSellerStats);
 router.get('/orders', getSellerOrders);
 router.put('/order-items/:id/status', updateSellerOrderItemStatus);
+router.get('/analytics', getSellerAnalytics);
 
 export default router;

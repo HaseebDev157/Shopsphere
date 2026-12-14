@@ -1,0 +1,203 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Customer Reviews - ShopSphere Admin</title>
+
+    <link rel="stylesheet" href="../../css/style.css">
+    <link rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+</head>
+
+<body class="seller-layout">
+
+    <!-- Admin Sidebar -->
+    <aside class="seller-sidebar">
+
+        <div class="sidebar-brand">
+            <h1>Shop<span>Sphere</span></h1>
+            <p>ADMIN PANEL</p>
+        </div>
+
+        <div class="sidebar-section">
+
+            <div class="sidebar-heading">MAIN MENU</div>
+
+            <nav class="sidebar-nav">
+
+                <a href="../../index.html">
+                    <span class="sidebar-icon">⌂</span>
+                    Home
+                </a>
+
+                <a href="dashboard.html">
+                    <span class="sidebar-icon">▦</span>
+                    Dashboard
+                </a>
+
+                <a href="users.html">
+                    <span class="sidebar-icon">♙</span>
+                    Users
+                </a>
+
+                <a href="sellers.html">
+                    <span class="sidebar-icon">♧</span>
+                    Sellers
+                </a>
+
+                <a href="products.html">
+                    <span class="sidebar-icon">▣</span>
+                    Products
+                </a>
+
+                <a href="orders.html">
+                    <span class="sidebar-icon">▤</span>
+                    Orders
+                </a>
+
+                <a href="reviews.html" class="active">
+                    <span class="sidebar-icon">★</span>
+                    Customer Reviews
+                </a>
+
+                <a href="profile.html">
+                    <span class="sidebar-icon">♙</span>
+                    My Profile
+                </a>
+
+            </nav>
+        </div>
+
+        <div class="sidebar-bottom">
+            <p id="sidebar-user" class="sidebar-heading">Admin</p>
+
+            <a href="#" id="logout-link" class="logout-item">
+                <span class="sidebar-icon">⇥</span>
+                Logout
+            </a>
+        </div>
+
+    </aside>
+
+    <!-- Main Content -->
+    <div class="seller-main">
+
+        <header class="seller-topbar">
+
+            <button type="button" class="sidebar-toggle"
+                id="sidebar-toggle" aria-label="Open sidebar">
+                <i class="fa-solid fa-bars"></i>
+            </button>
+
+            <h2>Customer Reviews</h2>
+
+        </header>
+
+        <main class="seller-content">
+
+            <h1>Customer Reviews</h1>
+            <p>View customer feedback across all products and sellers.</p>
+
+            <div id="reviews-container" class="reviews-container">
+                <p>Loading reviews...</p>
+            </div>
+
+        </main>
+
+    </div>
+
+    <!-- Required Scripts: Keep this order -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="../../js/config.js"></script>
+    <script src="../../js/supabaseClient.js"></script>
+    <script src="../../js/api.js"></script>
+    <script src="../../js/auth.js"></script>
+
+    <script>
+        const container = document.getElementById('reviews-container');
+
+        async function loadReviews() {
+            try {
+                const reviews = await apiFetch('/reviews/admin');
+
+                if (!reviews.length) {
+                    container.innerHTML =
+                        '<p>No customer reviews yet.</p>';
+                    return;
+                }
+
+                container.innerHTML = reviews.map(r => `
+                    <div class="review-card">
+
+                        <div class="review-card-header">
+                            <div>
+                                <h3>
+                                    ${escapeHtml(r.products?.name || 'Unknown Product')}
+                                </h3>
+
+                                <p class="review-date">
+                                    Seller:
+                                    ${escapeHtml(r.products?.seller?.full_name || 'Unknown Seller')}
+                                </p>
+
+                                <p class="review-date">
+                                    Customer:
+                                    ${escapeHtml(r.profiles?.full_name || 'Customer')}
+                                </p>
+                            </div>
+
+                            <span class="review-date">
+                                ${new Date(r.created_at).toLocaleDateString()}
+                            </span>
+                        </div>
+
+                        <div class="review-stars">
+                            ${Array.from({ length: 5 }, (_, i) =>
+                                `<i class="fa-solid fa-star ${i < Number(r.rating) ? 'filled' : ''}"></i>`
+                            ).join('')}
+
+                            <strong>${r.rating}/5</strong>
+                        </div>
+
+                        <p class="review-message">
+                            ${escapeHtml(r.review || 'No written comment provided.')}
+                        </p>
+
+                    </div>
+                `).join('');
+
+            } catch (error) {
+                container.innerHTML = `
+                    <p>Error loading reviews: ${escapeHtml(error.message)}</p>
+                `;
+            }
+        }
+
+        async function initializeReviewsPage() {
+            const profile = await requireRole(
+                ['admin'],
+                '../login.html'
+            );
+
+            if (!profile) return;
+
+            const sidebarUser = document.getElementById('sidebar-user');
+
+            if (sidebarUser) {
+                sidebarUser.textContent =
+                    profile.full_name || profile.email;
+            }
+
+            await loadReviews();
+        }
+
+        initializeReviewsPage();
+    </script>
+
+    <script src="../../js/dashboard.js"></script>
+
+</body>
+</html>
