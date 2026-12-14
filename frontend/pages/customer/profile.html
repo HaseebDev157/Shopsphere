@@ -1,0 +1,415 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>My Profile | ShopSphere</title>
+
+    <link rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link rel="stylesheet" href="../../css/style.css">
+
+    <style>
+        .profile-page {
+            max-width: 1050px;
+            width: calc(100% - 40px);
+            margin: 40px auto;
+        }
+
+        .profile-header {
+            background: linear-gradient(120deg, #17143b, #5b50e8);
+            color: white;
+            padding: 35px;
+            border-radius: 18px;
+            display: flex;
+            align-items: center;
+            gap: 22px;
+            margin-bottom: 30px;
+        }
+
+        .profile-avatar {
+            width: 85px;
+            height: 85px;
+            border-radius: 50%;
+            background: white;
+            color: #5b50e8;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 34px;
+            font-weight: 800;
+            flex-shrink: 0;
+        }
+
+        .profile-header h2 {
+            margin: 0 0 8px;
+            font-size: 27px;
+        }
+
+        .profile-header p {
+            margin: 5px 0;
+            opacity: .85;
+        }
+
+        .profile-role {
+            display: inline-block;
+            margin-top: 8px;
+            padding: 6px 13px;
+            border-radius: 20px;
+            background: rgba(255, 255, 255, .17);
+            font-size: 13px;
+        }
+
+        .profile-card {
+            background: white;
+            padding: 28px;
+            border-radius: 16px;
+            margin-bottom: 25px;
+            box-shadow: 0 5px 22px rgba(20, 25, 50, .06);
+        }
+
+        .profile-card h3 {
+            margin: 0 0 22px;
+            color: #172033;
+            font-size: 20px;
+        }
+
+        .profile-info,
+        .profile-form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+        }
+
+        .info-item {
+            padding: 17px;
+            background: #f6f7fc;
+            border-radius: 11px;
+        }
+
+        .info-item small {
+            display: block;
+            color: #777;
+            margin-bottom: 7px;
+        }
+
+        .info-item strong {
+            color: #172033;
+            overflow-wrap: anywhere;
+        }
+
+        .profile-field {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .profile-field label {
+            font-weight: 600;
+            color: #333;
+        }
+
+        .profile-field input {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 13px 14px;
+            border: 1px solid #dfe3ed;
+            border-radius: 9px;
+            outline: none;
+            font-size: 15px;
+        }
+
+        .profile-field input:focus {
+            border-color: #5b50e8;
+        }
+
+        .profile-field input:disabled {
+            background: #f1f2f6;
+            color: #777;
+            cursor: not-allowed;
+        }
+
+        .profile-btn {
+            margin-top: 24px;
+            padding: 13px 25px;
+            border: none;
+            border-radius: 9px;
+            background: #5b50e8;
+            color: white;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .profile-btn:hover {
+            background: #4338ca;
+        }
+
+        .profile-message {
+            margin-top: 15px;
+            font-size: 14px;
+        }
+
+        @media (max-width: 650px) {
+            .profile-page {
+                margin: 25px auto;
+            }
+
+            .profile-header {
+                padding: 25px 20px;
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .profile-info,
+            .profile-form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .profile-card {
+                padding: 22px 18px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+ <header class="navbar">
+    <h1>Shop<span>Sphere</span></h1>
+
+    <nav>
+      <a href="../../index.html">Home</a>
+      <a href="cart.html" class="active">Cart</a>
+      <a href="orders.html">My Orders</a>
+      <a href="#" id="logout-link">Logout</a>
+    </nav>
+  </header>
+    <main class="profile-page">
+
+        <section class="profile-header">
+            <div class="profile-avatar" id="profile-avatar">C</div>
+
+            <div>
+                <h2 id="profile-name">Loading Profile...</h2>
+                <p id="profile-email"></p>
+                <span class="profile-role">Customer Account</span>
+            </div>
+        </section>
+
+        <section class="profile-card">
+            <h3>Account Information</h3>
+
+            <div class="profile-info">
+                <div class="info-item">
+                    <small>Full Name</small>
+                    <strong id="info-name">Loading...</strong>
+                </div>
+
+                <div class="info-item">
+                    <small>Email Address</small>
+                    <strong id="info-email">Loading...</strong>
+                </div>
+
+                <div class="info-item">
+                    <small>Account Type</small>
+                    <strong>Customer</strong>
+                </div>
+
+                <div class="info-item">
+                    <small>WhatsApp Number</small>
+                    <strong id="info-phone">Not provided</strong>
+                </div>
+            </div>
+        </section>
+
+        <section class="profile-card">
+            <h3>Personal Information</h3>
+
+            <form id="profile-form">
+                <div class="profile-form-grid">
+
+                    <div class="profile-field">
+                        <label for="full-name">Full Name</label>
+                        <input type="text" id="full-name" required>
+                    </div>
+
+                    <div class="profile-field">
+                        <label for="email">Email Address</label>
+                        <input type="email" id="email" disabled>
+                    </div>
+
+                    <div class="profile-field">
+                        <label for="phone">WhatsApp Number</label>
+                        <input type="tel" id="phone"
+                            placeholder="Enter WhatsApp number">
+                    </div>
+
+                </div>
+
+                <button type="submit" class="profile-btn">
+                    Save Changes
+                </button>
+
+                <p id="profile-message" class="profile-message"></p>
+            </form>
+        </section>
+
+        <section class="profile-card">
+            <h3>Security Settings</h3>
+
+            <form id="password-form">
+                <div class="profile-form-grid">
+
+                    <div class="profile-field">
+                        <label for="new-password">New Password</label>
+                        <input type="password" id="new-password"
+                            placeholder="Enter new password"
+                            minlength="6" required>
+                    </div>
+
+                    <div class="profile-field">
+                        <label for="confirm-password">Confirm New Password</label>
+                        <input type="password" id="confirm-password"
+                            placeholder="Confirm new password"
+                            minlength="6" required>
+                    </div>
+
+                </div>
+
+                <button type="submit" class="profile-btn">
+                    Update Password
+                </button>
+
+                <p id="password-message" class="profile-message"></p>
+            </form>
+        </section>
+
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="../../js/config.js"></script>
+    <script src="../../js/supabaseClient.js"></script>
+    <script src="../../js/api.js"></script>
+    <script src="../../js/auth.js"></script>
+
+    <script>
+        async function loadCustomerProfile() {
+            const profile = await requireRole(['customer'], '../login.html');
+
+            if (!profile) return;
+
+            document.getElementById('profile-name').textContent =
+                profile.full_name || 'Customer';
+
+            document.getElementById('profile-email').textContent =
+                profile.email || '';
+
+            document.getElementById('profile-avatar').textContent =
+                (profile.full_name || 'C').charAt(0).toUpperCase();
+
+            document.getElementById('info-name').textContent =
+                profile.full_name || 'Not provided';
+
+            document.getElementById('info-email').textContent =
+                profile.email || '';
+
+            document.getElementById('info-phone').textContent =
+                profile.whatsapp_number || 'Not provided';
+
+            document.getElementById('full-name').value =
+                profile.full_name || '';
+
+            document.getElementById('email').value =
+                profile.email || '';
+
+            document.getElementById('phone').value =
+                profile.whatsapp_number || '';
+        }
+
+        document.getElementById('profile-form')
+            .addEventListener('submit', async function (e) {
+                e.preventDefault();
+
+                const name = document.getElementById('full-name').value.trim();
+                const phone = document.getElementById('phone').value.trim();
+                const message = document.getElementById('profile-message');
+
+                if (!name) {
+                    message.textContent = 'Please enter your full name.';
+                    return;
+                }
+
+                message.textContent = 'Saving...';
+
+                const { data: { user }, error: userError } =
+                    await supabaseClient.auth.getUser();
+
+                if (userError || !user) {
+                    message.textContent = 'Please log in again.';
+                    return;
+                }
+
+                const { error } = await supabaseClient
+                    .from('profiles')
+                    .update({
+                        full_name: name,
+                        whatsapp_number: phone
+                    })
+                    .eq('id', user.id);
+
+                if (error) {
+                    message.textContent = error.message;
+                    return;
+                }
+
+                document.getElementById('profile-name').textContent = name;
+                document.getElementById('info-name').textContent = name;
+                document.getElementById('info-phone').textContent =
+                    phone || 'Not provided';
+
+                document.getElementById('profile-avatar').textContent =
+                    name.charAt(0).toUpperCase();
+
+                message.textContent = 'Profile updated successfully!';
+            });
+
+        document.getElementById('password-form')
+            .addEventListener('submit', async function (e) {
+                e.preventDefault();
+
+                const password =
+                    document.getElementById('new-password').value;
+
+                const confirmPassword =
+                    document.getElementById('confirm-password').value;
+
+                const message =
+                    document.getElementById('password-message');
+
+                if (password !== confirmPassword) {
+                    message.textContent = 'Passwords do not match.';
+                    return;
+                }
+
+                message.textContent = 'Updating password...';
+
+                const { error } = await supabaseClient.auth.updateUser({
+                    password: password
+                });
+
+                if (error) {
+                    message.textContent = error.message;
+                    return;
+                }
+
+                message.textContent = 'Password updated successfully!';
+                document.getElementById('password-form').reset();
+            });
+setupNavbar();
+        loadCustomerProfile();
+    </script>
+
+</body>
+</html>
