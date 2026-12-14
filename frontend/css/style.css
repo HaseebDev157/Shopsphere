@@ -2002,3 +2002,20 @@ button {
         flex-direction: column;
     }
 }
+
+.review-product-name {
+    font-size: 19px;
+    font-weight: 700;
+    color: #172033;
+    margin: 5px 0 12px;
+}
+
+.review-product-name a {
+    color: #172033;
+    text-decoration: none;
+    transition: color 0.2s ease;
+}
+
+.review-product-name a:hover {
+    color: #5b50e8;
+}

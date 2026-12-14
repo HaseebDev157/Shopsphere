@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Product Details | ShopSphere Admin</title>
+
+    <link rel="stylesheet" href="../../css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+</head>
+
+<body class="seller-layout">
+
+
+    <aside class="seller-sidebar">
+
+        <div class="sidebar-brand">
+            <h1>Shop<span>Sphere</span></h1>
+            <p>ADMIN PANEL</p>
+        </div>
+
+        <div class="sidebar-section">
+
+            <div class="sidebar-heading">MAIN MENU</div>
+
+            <nav class="sidebar-nav">
+
+                <a href="../../index.html">
+                    <span class="sidebar-icon">⌂</span>
+                    Home
+                </a>
+
+                <a href="dashboard.html">
+                    <span class="sidebar-icon">▦</span>
+                    Dashboard
+                </a>
+
+                <a href="users.html">
+                    <span class="sidebar-icon">♙</span>
+                    Users
+                </a>
+
+                <a href="sellers.html">
+                    <span class="sidebar-icon">♧</span>
+                    Sellers
+                </a>
+
+                <a href="products.html">
+                    <span class="sidebar-icon">▣</span>
+                    Products
+                </a>
+                
+                <a href="orders.html">
+                    <span class="sidebar-icon">▤</span>
+                    Orders
+                </a>
+                <a href="reviews.html" class="active">
+                    <span class="sidebar-icon">★</span>
+                    Customer Reviews
+                </a>
+                <a href="profile.html">
+                    <span class="sidebar-icon">♙</span>
+                    My Profile
+                </a>
+            </nav>
+
+        </div>
+
+        <div class="sidebar-bottom">
+            <p id="sidebar-user" class="sidebar-heading">Admin</p>
+
+            <a href="#" id="logout-link" class="logout-item">
+                <span class="sidebar-icon">⇥</span>
+                Logout
+            </a>
+        </div>
+
+    </aside>
+    <!-- Main Content -->
+    <div class="seller-main">
+
+        <header class="seller-topbar">
+            <button id="sidebar-toggle"><i class="fa-solid fa-bars"></i></button>
+            <h2>Product Details</h2>
+        </header>
+
+        <main class="seller-content">
+
+            <div id="product-details">
+                <p>Loading product details...</p>
+            </div>
+
+        </main>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="../../js/config.js"></script>
+    <script src="../../js/supabaseClient.js"></script>
+    <script src="../../js/api.js"></script>
+    <script src="../../js/auth.js"></script>
+    <script src="../../js/dashboard.js"></script>
+    <script>
+        async function loadProductDetails() {
+            await requireRole(['admin'], '../login.html');
+
+            const user = await getProfile();
+
+            document.getElementById('sidebar-user').textContent =
+                user?.full_name || 'Administrator';
+
+            const params = new URLSearchParams(window.location.search);
+            const productId = params.get('id');
+
+            const container = document.getElementById('product-details');
+
+            if (!productId) {
+                container.innerHTML = '<p>Product ID is missing.</p>';
+                return;
+            }
+
+            try {
+                const product = await apiFetch('/products/' + encodeURIComponent(productId));
+
+                container.innerHTML = `
+                <div class="product-details-card">
+                    <img
+                        src="${escapeHtml(product.image_url || '')}"
+                        alt="${escapeHtml(product.name)}"
+                        class="product-details-image"
+                    >
+
+                    <div class="product-details-info">
+                        <h2>${escapeHtml(product.name)}</h2>
+                        <p>${escapeHtml(product.description || 'No description available.')}</p>
+
+                        <h3>Rs. ${Number(product.price).toFixed(2)}</h3>
+
+                        <p><strong>Category:</strong>
+                            ${escapeHtml(product.categories?.name || 'Uncategorized')}
+                        </p>
+
+                        <p><strong>Available Stock:</strong>
+                            ${product.stock}
+                        </p>
+
+                        <p><strong>Status:</strong>
+                            ${product.is_active ? 'Active' : 'Inactive'}
+                        </p>
+
+                        <p><strong>Average Rating:</strong>
+                            ${product.average_rating || 0}/5
+                        </p>
+
+                        <p><strong>Total Reviews:</strong>
+                            ${product.review_count || 0}
+                        </p>
+                    </div>
+                </div>
+            `;
+            } catch (error) {
+                container.innerHTML = `
+                <p>Unable to load product: ${escapeHtml(error.message)}</p>
+            `;
+            }
+        }
+
+        loadProductDetails();
+    </script>
+</body>
+
+</html>
